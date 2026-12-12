@@ -19,41 +19,42 @@
   #app { width: 100%; max-width: 480px; height: 100dvh; display: flex; flex-direction: column; position: relative; border-inline: 1px solid rgba(0,243,255,.15); }
   .screen { display: none; flex-direction: column; height: 100%; padding: 10px; justify-content: space-between; }
   .screen.active { display: flex; }
-  .title { text-align: center; font-size: 1.6rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 12px var(--cyan); }
-  .sub { text-align: center; font-size: .75rem; color: var(--pink); letter-spacing: 3px; margin-bottom: 6px; }
-  .panel, .modal-card { background: var(--glass); backdrop-filter: blur(8px); border: 1px solid rgba(0,243,255,.35); border-radius: 10px; padding: 12px; }
+  .title { text-align: center; font-size: 1.5rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 12px var(--cyan); }
+  .sub { text-align: center; font-size: .72rem; color: var(--pink); letter-spacing: 3px; margin-bottom: 4px; }
+  .panel, .modal-card { background: var(--glass); backdrop-filter: blur(8px); border: 1px solid rgba(0,243,255,.35); border-radius: 10px; padding: 10px; }
   .btn, .key-btn {
     background: rgba(10,14,22,.9); border: 1px solid rgba(0,243,255,.5); color: var(--cyan);
-    padding: 9px 4px; border-radius: 6px; font-size: .85rem; font-weight: bold; cursor: pointer; text-align: center;
+    padding: 8px 4px; border-radius: 6px; font-size: .82rem; font-weight: bold; cursor: pointer; text-align: center;
   }
   .btn:active, .key-btn:active { transform: scale(.96); background: rgba(0,243,255,.25); }
   .btn.sel { background: rgba(0,243,255,.22); border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,243,255,.5); color: #fff; }
   .btn-pink { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 10px rgba(255,0,85,.3); }
   .btn:disabled, .key-btn.used { opacity: .25; pointer-events: none; }
-  .row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .row { display: flex; gap: 6px; margin-bottom: 7px; }
   .col { flex: 1; }
-  .lbl { font-size: .72rem; color: #9aa5ce; margin-bottom: 4px; display: flex; justify-content: space-between; }
-  .slots { display: flex; justify-content: center; gap: 8px; margin: 6px 0 8px; }
-  .slot { width: 34px; height: 38px; border: 1px solid var(--cyan); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; background: rgba(0,243,255,.07); }
-  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: var(--glass); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; font-size: .78rem; gap: 4px; }
-  .badge { padding: 3px 6px; border-radius: 4px; font-weight: bold; border: 1px solid currentColor; box-shadow: 0 0 8px currentColor; font-size: .72rem; cursor: pointer; }
-  .info-bar { display: flex; justify-content: space-between; font-size: .74rem; padding: 4px 8px; background: rgba(0,0,0,.45); border-radius: 4px; margin-top: 3px; }
-  .status-box { font-size: .72rem; padding: 4px 8px; border-radius: 4px; margin-top: 3px; border: 1px solid rgba(0,243,255,.3); background: rgba(0,243,255,.06); color: var(--cyan); text-align: center; font-weight: bold; }
+  .lbl { font-size: .7rem; color: #9aa5ce; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .slots { display: flex; justify-content: center; gap: 8px; margin: 5px 0 7px; }
+  .slot { width: 32px; height: 36px; border: 1px solid var(--cyan); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: bold; background: rgba(0,243,255,.07); }
+  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 5px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 8px; background: var(--glass); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; font-size: .76rem; gap: 4px; }
+  .badge { padding: 3px 6px; border-radius: 4px; font-weight: bold; border: 1px solid currentColor; box-shadow: 0 0 8px currentColor; font-size: .7rem; cursor: pointer; }
+  .info-bar { display: flex; justify-content: space-between; font-size: .72rem; padding: 4px 8px; background: rgba(0,0,0,.45); border-radius: 4px; margin-top: 3px; }
+  .status-box { font-size: .7rem; padding: 3px 8px; border-radius: 4px; margin-top: 3px; border: 1px solid rgba(0,243,255,.3); background: rgba(0,243,255,.06); color: var(--cyan); text-align: center; font-weight: bold; }
   .status-box.danger { border-color: var(--pink); background: rgba(255,0,85,.18); color: #ff6b9d; }
-  .guide-bar { text-align: center; font-size: .74rem; font-weight: bold; color: var(--yellow); background: rgba(252,238,10,.1); border: 1px solid rgba(252,238,10,.4); padding: 5px; border-radius: 4px; margin-top: 3px; }
-  .stage { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 96px; margin: 3px 0; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 12px rgba(0,243,255,.4); } 50% { box-shadow: 0 0 26px var(--yellow); transform: scale(1.03); } }
-  .deck { width: 215px; height: 96px; border: 2px solid var(--cyan); border-radius: 10px; background: linear-gradient(135deg, rgba(0,243,255,.18), var(--glass)); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; text-align: center; padding: 8px; transition: .35s; }
-  .deck.pulse { animation: pulse 1.4s infinite; border-color: var(--yellow); }
-  .deck.flip { transform: rotateY(360deg); animation: none; }
+  .guide-bar { text-align: center; font-size: .72rem; font-weight: bold; color: var(--yellow); background: rgba(252,238,10,.1); border: 1px solid rgba(252,238,10,.4); padding: 4px; border-radius: 4px; margin-top: 3px; }
+  .stage { display: flex; justify-content: center; align-items: center; margin: 5px 0 3px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 10px rgba(0,243,255,.4); } 50% { box-shadow: 0 0 22px var(--yellow); border-color: var(--yellow); } }
+  .deck { width: 100%; height: 64px; border: 2px solid var(--cyan); border-radius: 8px; background: linear-gradient(135deg, rgba(0,243,255,.16), var(--glass)); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; text-align: center; padding: 6px; transition: .35s; }
+  .deck.pulse { animation: pulse 1.4s infinite; }
+  .deck.flip { transform: rotateX(360deg); animation: none; }
   .deck.atk { border-color: var(--pink); background: linear-gradient(135deg, rgba(255,0,85,.22), var(--glass)); }
-  .bottom.locked { opacity: .3; pointer-events: none; }
-  .logs { height: 74px; background: rgba(5,6,10,.92); border: 1px solid rgba(0,243,255,.25); border-radius: 6px; padding: 5px 8px; overflow-y: auto; font-size: .74rem; line-height: 1.38; margin-bottom: 5px; }
-  .log-item { border-bottom: 1px dashed rgba(255,255,255,.08); padding: 2px 0; }
+  .bottom { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+  .bottom.locked { opacity: .35; pointer-events: none; }
+  .logs { flex: 1; min-height: 115px; max-height: 185px; background: rgba(5,6,10,.94); border: 1px solid rgba(0,243,255,.35); border-radius: 6px; padding: 6px 8px; overflow-y: auto; font-size: .76rem; line-height: 1.42; margin-bottom: 5px; }
+  .log-item { border-bottom: 1px dashed rgba(255,255,255,.08); padding: 3px 0; }
   .warn { display: block; color: #ff4d88; font-size: .68rem; font-weight: bold; }
-  .memo { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 3px 0 5px; }
-  .m-num { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); text-align: center; padding: 4px 0; border-radius: 4px; font-size: .78rem; font-weight: bold; cursor: pointer; }
+  .memo { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 3px 0 4px; }
+  .m-num { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); text-align: center; padding: 4px 0; border-radius: 4px; font-size: .76rem; font-weight: bold; cursor: pointer; }
   .m-num.ex { opacity: .2; text-decoration: line-through; }
   .m-num.ok { border-color: var(--green); color: var(--green); background: rgba(0,255,102,.16); }
   .overlay { position: absolute; inset: 0; background: rgba(5,6,9,.96); z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 16px; text-align: center; }
@@ -65,6 +66,11 @@
   .tab.active { border-color: var(--cyan); color: #fff; background: rgba(0,243,255,.2); }
   .report-box { text-align: left; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; padding: 10px; margin: 10px 0; font-size: .78rem; line-height: 1.5; }
   .glitch { font-size: 2rem; font-weight: 900; color: var(--cyan); text-shadow: 2px 0 var(--pink), -2px 0 var(--green); }
+  .coach-dim { position: absolute; inset: 0; background: rgba(3,4,8,.84); z-index: 60; display: none; pointer-events: none; }
+  .coach-dim.active { display: block; }
+  .coach-hl { position: relative; z-index: 65 !important; box-shadow: 0 0 0 2px var(--yellow), 0 0 22px var(--yellow) !important; background-color: #0b0e17; border-radius: 8px; }
+  .coach-tip { position: absolute; left: 12px; right: 12px; z-index: 70; background: #111625; border: 2px solid var(--yellow); border-radius: 8px; padding: 10px 12px; color: #fff; font-size: .78rem; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,.9); display: none; }
+  .coach-tip.active { display: block; }
 </style>
 </head>
 <body>
@@ -74,16 +80,20 @@
     <div class="panel">
       <div class="lbl"><span>1. GAME MODE</span><span>대전 방식</span></div>
       <div class="row"><div class="btn col sel" id="m-ai">1P vs AI</div><div class="btn col" id="m-pvp">2P PASS & PLAY</div></div>
-      <div class="lbl"><span>2. SECURITY LEVEL</span><span>자릿수</span></div>
+      <div id="ai-lvl-box">
+        <div class="lbl"><span>2. AI DIFFICULTY</span><span>AI 지능 수준</span></div>
+        <div class="row"><div class="btn col" id="ai-1">ROOKIE</div><div class="btn col sel" id="ai-2">PRO</div><div class="btn col" id="ai-3">MASTER</div></div>
+      </div>
+      <div class="lbl"><span>3. SECURITY LEVEL</span><span>자릿수</span></div>
       <div class="row"><div class="btn col" id="d-3">EASY(3)</div><div class="btn col sel" id="d-4">NORMAL(4)</div><div class="btn col" id="d-5">HELL(5)</div></div>
-      <div class="lbl"><span id="s-lbl">3. PLAYER 1 CODE</span><span>중복 없는 숫자</span></div>
+      <div class="lbl"><span id="s-lbl">4. PLAYER 1 CODE</span><span>중복 없는 숫자</span></div>
       <div class="slots" id="s-disp"></div>
       <div class="row"><div class="btn col" id="b-rand">랜덤 생성</div><div class="btn col" id="b-clr">초기화</div></div>
       <div class="keypad" id="s-kp"></div>
     </div>
     <div class="row" style="margin:0;">
-      <button class="btn" id="b-help1" style="flex:.95;padding:12px 4px;">? 상세 가이드</button>
-      <button class="btn btn-pink" id="b-go" style="flex:2;padding:12px;">INITIALIZE // 시작</button>
+      <button class="btn" id="b-help1" style="flex:.95;padding:11px 4px;">? 상세 가이드</button>
+      <button class="btn btn-pink" id="b-go" style="flex:2;padding:11px;">INITIALIZE // 시작</button>
     </div>
   </div>
   <div id="scr-game" class="screen">
@@ -99,25 +109,32 @@
         <span>상대 유출: <b id="op-code" style="color:var(--pink);letter-spacing:2px;">????</b></span>
       </div>
       <div class="status-box" id="st-box">SYSTEM NORMAL // 상태 이상 없음</div>
-      <div class="guide-bar" id="gd-bar">STEP 1: 중앙 덱을 터치해 카드를 뽑으세요</div>
-    </div>
-    <div class="stage">
-      <div id="deck" class="deck pulse">
-        <div id="c-tit" style="font-size:.9rem;font-weight:bold;color:#fff;margin-bottom:3px;">[ TAP TO DRAW ]</div>
-        <div id="c-dsc" style="font-size:.67rem;color:#cbd5e1;">터치하여 이번 턴 행동 결정</div>
+      <div class="guide-bar" id="gd-bar">STEP 1: 위쪽 덱을 터치해 카드를 뽑으세요</div>
+      <div class="stage" id="st-deck">
+        <div id="deck" class="deck pulse">
+          <div id="c-tit" style="font-size:.86rem;font-weight:bold;color:#fff;margin-bottom:2px;">[ TAP TO DRAW ]</div>
+          <div id="c-dsc" style="font-size:.66rem;color:#cbd5e1;">터치하여 이번 턴 행동 결정</div>
+        </div>
       </div>
     </div>
     <div class="bottom locked" id="bot-ui">
       <div class="logs" id="logs"></div>
-      <div class="lbl" style="font-size:.63rem;margin:0;"><span>메모장 (제외→확정→해제)</span><span>S:위치일치 B:숫자포함</span></div>
-      <div class="memo" id="memo"></div>
-      <div class="slots" id="g-disp" style="margin:4px 0;"></div>
-      <div class="keypad" id="g-kp"></div>
-      <div style="display:grid;grid-template-columns:.8fr 1.2fr 1.5fr;gap:6px;">
-        <button class="btn" id="b-del">DEL</button>
-        <button class="btn" id="b-scn" disabled>스캔 (<span id="scn-cnt">0</span>)</button>
-        <button class="btn btn-pink" id="b-hck" disabled>FINAL HACK</button>
+      <div id="inp-zone">
+        <div class="lbl" style="font-size:.62rem;margin:0;"><span>메모장 (제외→확정→해제)</span><span>S:위치일치 B:숫자포함</span></div>
+        <div class="memo" id="memo"></div>
+        <div class="slots" id="g-disp" style="margin:3px 0;"></div>
+        <div class="keypad" id="g-kp"></div>
+        <div style="display:grid;grid-template-columns:.8fr 1.2fr 1.5fr;gap:6px;">
+          <button class="btn" id="b-del">DEL</button>
+          <button class="btn" id="b-scn" disabled>스캔 (<span id="scn-cnt">0</span>)</button>
+          <button class="btn btn-pink" id="b-hck" disabled>FINAL HACK</button>
+        </div>
       </div>
+    </div>
+    <div id="coach-dim" class="coach-dim"></div>
+    <div id="coach-tip" class="coach-tip">
+      <div id="coach-txt"></div>
+      <div style="text-align:right;margin-top:6px;"><button class="btn" id="b-coach-skip" style="padding:3px 10px;font-size:.7rem;border-color:var(--yellow);color:var(--yellow);">튜토리얼 건너뛰기 ✕</button></div>
     </div>
   </div>
   <div id="ov-rep" class="overlay"><div class="modal-card" style="border-color:var(--yellow);">
@@ -167,16 +184,36 @@ document.addEventListener('DOMContentLoaded', () => {
     { id: 'emp', name: 'EMP 쇼크', atk: 1, desc: '다음 턴 상대 액티브 스킬 1턴 봉인 + 스캔 1회' },
     { id: 'blf', name: '블러핑 위장', atk: 1, desc: '내 미공개 자리 1곳에 가짜 숫자를 노출해 혼란 + 스캔 1회' }
   ];
-  const st = { mode: 'ai', len: 4, step: 1, sCode: [], turn: 1, ph: 'draw', scans: 0, mir: 0, psy: 0, outs: 0, inp: [], pl: {}, sum: [] };
+  const st = { mode: 'ai', aiLvl: 2, len: 4, step: 1, sCode: [], turn: 1, ph: 'draw', scans: 0, mir: 0, psy: 0, outs: 0, inp: [], pl: {}, sum: [], coach: 1 };
   const pool = () => Array.from({ length: 10 }, (_, i) => i);
   const randCode = n => { const p = pool(), r = []; while (r.length < n) r.push(p.splice(Math.random() * p.length | 0, 1)[0]); return r; };
   const perms = n => { const r = [], f = (a, m) => m.length === n ? r.push(m) : a.forEach((v, i) => f(a.filter((_, j) => j !== i), m.concat(v))); f(pool(), []); return r; };
+
+  function updCoach() {
+    const dim = $('coach-dim'), tip = $('coach-tip'), txt = $('coach-txt');
+    [$('st-deck'), $('inp-zone'), $('b-scn')].forEach(el => el.classList.remove('coach-hl'));
+    if (!st.coach || st.turn !== 1 || st.pl[1]?.ai) { dim.classList.remove('active'); tip.classList.remove('active'); return; }
+    dim.classList.add('active'); tip.classList.add('active');
+    if (st.coach === 1) {
+      $('st-deck').classList.add('coach-hl');
+      tip.style.cssText = 'top: 195px; bottom: auto;';
+      txt.innerHTML = '<b style="color:var(--yellow)">[가이드 1/3] 카드 드로우</b><br>빛나는 <b>중앙 덱</b>을 터치해 이번 턴에 사용할 액션 카드와 스캔 횟수를 뽑으세요.';
+    } else if (st.coach === 2) {
+      $('inp-zone').classList.add('coach-hl');
+      tip.style.cssText = 'top: 120px; bottom: auto;';
+      txt.innerHTML = `<b style="color:var(--yellow)">[가이드 2/3] 추리 숫자 입력</b><br>아래 숫자 키패드를 눌러 상대가 설정했을 것 같은 <b>중복 없는 ${st.len}자리 숫자</b>를 입력하세요.`;
+    } else if (st.coach === 3) {
+      $('b-scn').classList.add('coach-hl');
+      tip.style.cssText = 'top: 120px; bottom: auto;';
+      txt.innerHTML = '<b style="color:var(--yellow)">[가이드 3/3] 스캔 실행</b><br><b>스캔</b> 버튼을 눌러 힌트를 확인하세요! (S: 숫자와 위치 일치 / B: 숫자만 포함 / OUT: 모두 불일치)';
+    }
+  }
 
   function help(tab = 'turn') {
     const tHtml = '<div class="tabs">' + [['turn','턴 진행'],['log','로그 해독'],['crd','카드 10종'],['cls','직업 8종']].map(([k, v]) =>
       `<button class="tab ${tab === k ? 'active' : ''}" data-t="${k}">${v}</button>`).join('') + '</div>';
     const body = {
-      turn: '<p><b style="color:var(--cyan)">[목표]</b> 상대의 중복 없는 비밀 숫자를 먼저 해독해 <b>FINAL HACK</b>으로 맞히면 승리!</p><br><p><b style="color:var(--yellow)">1단계:</b> 중앙 카드를 터치해 뽑습니다.</p><p><b style="color:var(--green)">2단계:</b> 숫자 입력 후 <b>스캔</b>으로 힌트를 얻습니다.</p><p><b style="color:var(--pink)">3단계:</b> 확신할 때 <b>FINAL HACK</b>! (실패 시 내 숫자 1개 공개)</p>',
+      turn: '<p><b style="color:var(--cyan)">[목표]</b> 상대의 중복 없는 비밀 숫자를 먼저 해독해 <b>FINAL HACK</b>으로 맞히면 승리!</p><br><p><b style="color:var(--yellow)">1단계:</b> 위쪽 카드를 터치해 뽑습니다.</p><p><b style="color:var(--green)">2단계:</b> 숫자 입력 후 <b>스캔</b>으로 힌트를 얻습니다.</p><p><b style="color:var(--pink)">3단계:</b> 확신할 때 <b>FINAL HACK</b>! (실패 시 내 숫자 1개 공개)</p>',
       log: '<p><b style="color:var(--green)">S(스트라이크):</b> 숫자와 위치 모두 일치</p><p><b style="color:var(--yellow)">B(볼):</b> 숫자는 맞지만 위치가 다름</p><p><b style="color:var(--pink)">OUT:</b> 일치하는 숫자 없음</p><br><p style="color:#ff4d88"><b>⚠ 빨간 경고줄:</b> 상대의 노이즈(가짜 결과)나 넷러너(±1 오차) 해킹에 감염된 결과입니다.</p>',
       crd: CRD.map(c => `<div style="padding:4px 0;border-bottom:1px solid #222;"><b style="color:${c.atk ? 'var(--pink)' : 'var(--cyan)'}">[${c.name}]</b> ${c.desc}</div>`).join(''),
       cls: CLS.map(c => `<div style="padding:4px 0;border-bottom:1px solid #222;"><b style="color:${c.col}">[${c.name}]</b> ${c.desc}</div>`).join('')
@@ -184,7 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
     modal('SYSTEM MANUAL // 가이드', body, ['닫기'], () => {}, tHtml);
     document.querySelectorAll('#mod-tab .tab').forEach(b => b.onclick = () => help(b.dataset.t));
   }
-
   function renderSetup() {
     $('s-disp').innerHTML = Array.from({ length: st.len }, (_, i) => `<div class="slot">${st.sCode[i] ?? '_'}</div>`).join('');
     document.querySelectorAll('#s-kp .key-btn').forEach(b => b.classList.toggle('used', st.sCode.includes(+b.textContent)));
@@ -198,6 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $(elId).appendChild(b);
     });
   }
+
   const mkPlayer = (code, ai) => ({ code, ai, cls: CLS[Math.random() * CLS.length | 0], cd: 0, once: 0, ice: 0, rev: Array(st.len).fill(0), bPos: -1, bVal: null, logs: [], memo: Array(10).fill(0), noi: 0, net: 0, emp: 0, cand: ai ? perms(st.len) : [] });
   function start() {
     $('scr-start').classList.remove('active'); $('scr-game').classList.add('active');
@@ -213,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (p.cd > 0) p.cd--;
     p.bPos = -1; p.bVal = null;
     Object.assign(st, { ph: 'draw', scans: 0, mir: 0, psy: 0, outs: 0, inp: [], sum: [] });
-    $('t-ind').textContent = p.ai ? 'AI TURN' : `P${st.turn} TURN`;
+    $('t-ind').textContent = p.ai ? `AI(Lv.${st.aiLvl})` : `P${st.turn} TURN`;
     $('c-bdg').textContent = `${p.cls.name} ⓘ`; $('c-bdg').style.color = p.cls.col;
     const sb = $('b-skl'); sb.style.color = p.cls.col;
     if (p.emp) { sb.textContent = 'EMP 봉인'; sb.disabled = true; }
@@ -225,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updStatus();
     $('deck').className = p.ai ? 'deck' : 'deck pulse';
     $('c-tit').textContent = '[ TAP TO DRAW ]'; $('c-dsc').textContent = '터치하여 이번 턴 행동 결정';
-    updGuide(); renderLogs(); renderMemo(); renderGameInp();
+    updGuide(); renderLogs(); renderMemo(); renderGameInp(); updCoach();
     if (p.ai) setTimeout(aiPlay, 500);
   }
   function updStatus() {
@@ -237,7 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updGuide() {
     const p = st.pl[st.turn], g = $('gd-bar'), b = $('bot-ui');
     if (p.ai) { g.textContent = 'AI 연산 중...'; b.classList.add('locked'); }
-    else if (st.ph === 'draw') { g.textContent = 'STEP 1: 중앙 덱을 터치해 카드를 뽑으세요'; b.classList.add('locked'); }
+    else if (st.ph === 'draw') { g.textContent = 'STEP 1: 위쪽 덱을 터치해 카드를 뽑으세요'; b.classList.add('locked'); }
     else { g.textContent = `STEP 2: 숫자 입력 후 스캔(${st.scans}회) 또는 최종 해독`; b.classList.remove('locked'); }
   }
   const log = (idx, h) => { st.pl[idx].logs.unshift(h); if (st.turn === idx) renderLogs(); };
@@ -254,10 +291,12 @@ document.addEventListener('DOMContentLoaded', () => {
     $('scn-cnt').textContent = st.scans;
     $('b-scn').disabled = !(!p.ai && full && st.scans > 0);
     $('b-hck').disabled = p.ai || !full;
+    if (st.coach >= 2) { st.coach = full ? 3 : 2; updCoach(); }
   }
   function drawCard(forced) {
     const p = st.pl[st.turn];
     if (st.ph !== 'draw' || (p.ai && !forced)) return;
+    if (st.coach === 1) st.coach = 2;
     const c = forced || CRD[Math.random() * CRD.length | 0];
     const op = st.pl[st.turn === 1 ? 2 : 1];
     st.ph = 'act';
@@ -270,11 +309,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (c.id === 'par') {
         const even = op.code.reduce((a, b) => a + b, 0) % 2 === 0, r = even ? '짝수(EVEN)' : '홀수(ODD)';
         log(st.turn, `<span style="color:var(--cyan)">[패리티]</span> 상대 총합: <b>${r}</b>`); st.sum.push(`• 패리티: 상대 총합 <b>${r}</b>`);
-        if (p.ai) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) % 2 === 0) === even);
+        if (p.ai && st.aiLvl === 3) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) % 2 === 0) === even);
       } else if (c.id === 'hilo') {
         const lim = st.len === 3 ? 13 : st.len === 4 ? 18 : 22, hi = op.code.reduce((a, b) => a + b, 0) >= lim, r = hi ? `${lim} 이상` : `${lim} 미만`;
         log(st.turn, `<span style="color:var(--cyan)">[하이-로우]</span> 상대 총합: <b>${r}</b>`); st.sum.push(`• 하이-로우: 상대 총합 <b>${r}</b>`);
-        if (p.ai) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) >= lim) === hi);
+        if (p.ai && st.aiLvl === 3) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) >= lim) === hi);
       } else if (c.id === 'rng') {
         const ev = op.code[Math.random() * st.len | 0] % 2 === 0, r = ev ? '짝수' : '홀수';
         log(st.turn, `<span style="color:var(--cyan)">[범위 스캔]</span> 상대 코드 내 <b>${r}</b> 존재 확인`); st.sum.push(`• 범위 스캔: 상대 코드 내 <b>${r}</b> 포함`);
@@ -291,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    updGuide(); renderGameInp();
+    updGuide(); renderGameInp(); updCoach();
   }
   const evalSB = (sec, g) => { let s = 0, b = 0; sec.forEach((v, i) => g[i] === v ? s++ : sec.includes(g[i]) && b++); return { s, b }; };
 
@@ -305,7 +344,10 @@ document.addEventListener('DOMContentLoaded', () => {
       p.net = 0; const d = Math.random() < .5 ? 1 : -1;
       Math.random() < .5 ? s = Math.max(0, Math.min(st.len, s + d)) : b = Math.max(0, Math.min(st.len, b + d));
       w = '<span class="warn">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>'; updStatus();
-    } else if (p.ai) p.cand = p.cand.filter(c => { const r = evalSB(c, g); return r.s === s && r.b === b; });
+    } else if (p.ai && (st.aiLvl > 1 || Math.random() < .5)) {
+      p.cand = p.cand.filter(c => { const r = evalSB(c, g); return r.s === s && r.b === b; });
+      if (!p.cand.length) p.cand = perms(st.len);
+    }
 
     const pre = isMir ? '<span style="color:var(--cyan)">[미러]</span> ' : '';
     const res = (!s && !b) ? '<b style="color:var(--pink)">OUT</b>' : `<b style="color:var(--green)">${s}S</b> <b style="color:var(--yellow)">${b}B</b>`;
@@ -316,6 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function doScan() {
     if (st.inp.length !== st.len || st.scans <= 0) return;
+    if (st.coach) { st.coach = 0; updCoach(); }
     const g = st.inp.slice(), r = runOneScan(g, 0);
     if (st.mir) { st.mir = 0; runOneScan(g.slice().reverse(), 1); }
     if (st.psy && !r.s && !r.b) st.outs++;
@@ -325,7 +368,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showReport();
     }
   }
-
   function leakDigit(idx, rsn) {
     const t = st.pl[idx], un = t.rev.map((v, i) => v ? -1 : i).filter(i => i !== -1);
     if (un.length) {
@@ -338,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function doHack() {
     const p = st.pl[st.turn], opIdx = st.turn === 1 ? 2 : 1, op = st.pl[opIdx];
     if (st.inp.length !== st.len) return;
+    if (st.coach) { st.coach = 0; updCoach(); }
     const g = st.inp.slice();
     if (g.every((v, i) => v === op.code[i])) {
       $('win-tit').textContent = p.ai ? 'AI OVERRIDE' : `PLAYER ${st.turn} WIN`;
@@ -387,31 +430,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function aiPlay() {
     const ai = st.pl[2], hm = st.pl[1];
-    hm.rev.forEach((r, i) => { if (r) ai.cand = ai.cand.filter(c => c[i] === hm.code[i]); });
-    if (!ai.emp && !ai.cls.pas && ai.cd === 0 && !ai.once && Math.random() < .5) {
+    if (st.aiLvl > 1) hm.rev.forEach((r, i) => { if (r) ai.cand = ai.cand.filter(c => c[i] === hm.code[i]); });
+    if (!ai.cand.length) ai.cand = perms(st.len);
+    const sklProb = st.aiLvl === 1 ? 0 : st.aiLvl === 2 ? .3 : .75;
+    if (!ai.emp && !ai.cls.pas && ai.cd === 0 && !ai.once && Math.random() < sklProb) {
       if (ai.cls.id === 'net') { hm.net = 1; ai.cd = 3; st.sum.push('• AI 스킬 <b>[넷러너]</b> 발동!'); }
       else if (ai.cls.id === 'gho' && hm.logs.length) { hm.logs[0] = '<span style="color:#555">[DELETED]</span>'; ai.cd = 3; st.sum.push('• AI 스킬 <b>[고스트]</b> 발동!'); }
       else if (ai.cls.id === 'ser') { const n = Math.random() * 10 | 0, has = hm.code.includes(n); ai.cand = ai.cand.filter(c => c.includes(n) === has); ai.cd = 3; st.sum.push(`• AI 스킬 <b>[점술사]</b>: [${n}] 스캔`); }
     }
     drawCard(CRD[Math.random() * CRD.length | 0]);
+    const hackLim = st.aiLvl === 1 ? 1 : st.aiLvl === 2 ? 2 : 3;
     const step = () => {
       if (st.turn !== 2) return;
-      if (ai.cand.length <= 2) { st.inp = ai.cand[0].slice(); doHack(); return; }
+      if (ai.cand.length <= hackLim) { st.inp = ai.cand[0].slice(); doHack(); return; }
       if (st.scans > 0) { st.inp = ai.cand[Math.random() * ai.cand.length | 0].slice(); doScan(); if (st.scans > 0) setTimeout(step, 350); }
     };
     setTimeout(step, 350);
   }
 
-  $('m-ai').onclick = () => { st.mode = 'ai'; $('m-ai').classList.add('sel'); $('m-pvp').classList.remove('sel'); };
-  $('m-pvp').onclick = () => { st.mode = 'pvp'; $('m-pvp').classList.add('sel'); $('m-ai').classList.remove('sel'); };
+  $('m-ai').onclick = () => { st.mode = 'ai'; $('m-ai').classList.add('sel'); $('m-pvp').classList.remove('sel'); $('ai-lvl-box').style.display = 'block'; };
+  $('m-pvp').onclick = () => { st.mode = 'pvp'; $('m-pvp').classList.add('sel'); $('m-ai').classList.remove('sel'); $('ai-lvl-box').style.display = 'none'; };
+  [1, 2, 3].forEach(l => $('ai-' + l).onclick = () => { st.aiLvl = l; [1, 2, 3].forEach(x => $('ai-' + x).classList.toggle('sel', x === l)); });
   [3, 4, 5].forEach(n => $('d-' + n).onclick = () => { st.len = n; [3, 4, 5].forEach(x => $('d-' + x).classList.toggle('sel', x === n)); st.sCode = randCode(n); renderSetup(); });
   $('b-rand').onclick = () => { st.sCode = randCode(st.len); renderSetup(); };
   $('b-clr').onclick = () => { st.sCode = []; renderSetup(); };
   $('b-help1').onclick = () => help('turn'); $('b-help2').onclick = () => help('turn');
+  $('b-coach-skip').onclick = () => { st.coach = 0; updCoach(); };
   $('b-go').onclick = () => {
     if (st.sCode.length !== st.len) return;
     if (st.mode === 'ai') { st.pl[1] = mkPlayer(st.sCode.slice(), 0); st.pl[2] = mkPlayer(randCode(st.len), 1); start(); }
-    else if (st.step === 1) { st.pl[1] = mkPlayer(st.sCode.slice(), 0); st.step = 2; $('s-lbl').textContent = '3. PLAYER 2 CODE'; $('b-go').textContent = 'START // 대전 시작'; st.sCode = randCode(st.len); renderSetup(); blind('PLAYER 2에게 단말기를 넘기세요.'); }
+    else if (st.step === 1) { st.pl[1] = mkPlayer(st.sCode.slice(), 0); st.step = 2; $('s-lbl').textContent = '4. PLAYER 2 CODE'; $('b-go').textContent = 'START // 대전 시작'; st.sCode = randCode(st.len); renderSetup(); blind('PLAYER 2에게 단말기를 넘기세요.'); }
     else { st.pl[2] = mkPlayer(st.sCode.slice(), 0); start(); }
   };
   $('c-bdg').onclick = () => { const p = st.pl[st.turn]; modal(p.cls.name, p.cls.desc, ['확인'], () => {}); };
