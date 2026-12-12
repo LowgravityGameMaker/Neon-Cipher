@@ -15,7 +15,7 @@
     --orange: #FF8800;
     --magenta: #FF00FF;
     --white: #E0E0E0;
-    --glass: rgba(14, 17, 26, 0.85);
+    --glass: rgba(14, 17, 26, 0.9);
   }
   * {
     box-sizing: border-box;
@@ -60,74 +60,80 @@
   .screen.active { display: flex; }
   .neon-title {
     text-align: center;
-    font-size: 1.6rem;
+    font-size: 1.65rem;
     font-weight: 900;
     letter-spacing: 2px;
     color: var(--cyan);
     text-shadow: 0 0 8px var(--cyan), 0 0 20px rgba(0, 243, 255, 0.5);
-    margin-top: 10px;
+    margin-top: 6px;
   }
   .sub-title {
     text-align: center;
     font-size: 0.75rem;
     color: var(--pink);
     letter-spacing: 4px;
-    margin-bottom: 15px;
+    margin-bottom: 8px;
     text-shadow: 0 0 5px var(--pink);
   }
   .panel {
     background: var(--glass);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(0, 243, 255, 0.3);
-    border-radius: 8px;
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    border-radius: 10px;
     padding: 12px;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.85);
   }
   .btn {
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid var(--cyan);
+    background: rgba(10, 14, 22, 0.85);
+    border: 1px solid rgba(0, 243, 255, 0.5);
     color: var(--cyan);
-    padding: 10px;
+    padding: 10px 6px;
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: bold;
     cursor: pointer;
     text-align: center;
-    transition: all 0.15s;
-    box-shadow: 0 0 8px rgba(0, 243, 255, 0.2);
+    transition: all 0.12s;
   }
   .btn:active { transform: scale(0.96); }
   .btn.selected {
-    background: rgba(0, 243, 255, 0.2);
-    box-shadow: 0 0 12px var(--cyan);
+    background: rgba(0, 243, 255, 0.22);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.5);
     color: #fff;
   }
   .btn-pink {
     border-color: var(--pink);
     color: var(--pink);
-    box-shadow: 0 0 8px rgba(255, 0, 85, 0.3);
+    box-shadow: 0 0 10px rgba(255, 0, 85, 0.35);
   }
   .btn-pink:active, .btn-pink.selected {
     background: rgba(255, 0, 85, 0.25);
-    box-shadow: 0 0 15px var(--pink);
+    box-shadow: 0 0 16px var(--pink);
     color: #fff;
   }
   .btn:disabled {
-    opacity: 0.35;
+    opacity: 0.3;
     pointer-events: none;
     box-shadow: none;
   }
   .row { display: flex; gap: 8px; margin-bottom: 10px; }
   .col { flex: 1; }
-  .label { font-size: 0.75rem; color: #8892b0; margin-bottom: 6px; display: block; }
+  .label {
+    font-size: 0.72rem;
+    color: #9aa5ce;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
   .code-display {
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin: 10px 0;
+    margin: 8px 0 10px;
   }
   .digit-box {
-    width: 38px;
+    width: 40px;
     height: 46px;
     border: 1px solid var(--cyan);
     border-radius: 6px;
@@ -136,15 +142,15 @@
     justify-content: center;
     font-size: 1.4rem;
     font-weight: bold;
-    color: var(--cyan);
-    background: rgba(0, 243, 255, 0.05);
-    box-shadow: inset 0 0 8px rgba(0, 243, 255, 0.2);
+    color: #fff;
+    background: rgba(0, 243, 255, 0.08);
+    box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.25);
   }
   .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px;
+    padding: 7px 10px;
     background: var(--glass);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 6px;
@@ -157,12 +163,14 @@
     border: 1px solid currentColor;
     box-shadow: 0 0 8px currentColor;
     font-size: 0.75rem;
+    cursor: pointer;
   }
   .skill-btn {
-    padding: 5px 10px;
-    font-size: 0.75rem;
+    padding: 5px 9px;
+    font-size: 0.72rem;
+    font-weight: bold;
     border-radius: 4px;
-    background: rgba(0,0,0,0.7);
+    background: rgba(0,0,0,0.8);
     border: 1px solid currentColor;
     color: inherit;
     cursor: pointer;
@@ -173,10 +181,23 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.75rem;
-    padding: 4px 8px;
-    color: #aaa;
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 4px;
+    margin-top: 4px;
   }
   .revealed-code { color: var(--pink); font-weight: bold; letter-spacing: 2px; }
+  .step-guide {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: var(--yellow);
+    background: rgba(252, 238, 10, 0.08);
+    border: 1px solid rgba(252, 238, 10, 0.3);
+    padding: 5px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
   .center-stage {
     flex: 1;
     display: flex;
@@ -184,15 +205,15 @@
     justify-content: center;
     align-items: center;
     position: relative;
-    min-height: 135px;
+    min-height: 120px;
     margin: 4px 0;
   }
   .card-deck {
-    width: 150px;
-    height: 115px;
+    width: 185px;
+    height: 112px;
     border: 2px solid var(--cyan);
     border-radius: 10px;
-    background: linear-gradient(135deg, rgba(0,243,255,0.15), rgba(14,17,26,0.95));
+    background: linear-gradient(135deg, rgba(0,243,255,0.16), rgba(14,17,26,0.95));
     backdrop-filter: blur(10px);
     box-shadow: 0 0 18px rgba(0, 243, 255, 0.4);
     display: flex;
@@ -204,20 +225,18 @@
     padding: 8px;
     transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
   }
-  .card-deck.flipped {
-    transform: rotateY(360deg);
-  }
+  .card-deck.flipped { transform: rotateY(360deg); }
   .card-deck.atk {
     border-color: var(--pink);
-    background: linear-gradient(135deg, rgba(255,0,85,0.2), rgba(14,17,26,0.95));
+    background: linear-gradient(135deg, rgba(255,0,85,0.22), rgba(14,17,26,0.95));
     box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
   }
-  .card-title { font-size: 0.9rem; font-weight: bold; margin-bottom: 4px; }
-  .card-desc { font-size: 0.68rem; color: #ccc; line-height: 1.2; }
+  .card-title { font-size: 0.92rem; font-weight: bold; margin-bottom: 4px; color: #fff; }
+  .card-desc { font-size: 0.68rem; color: #cbd5e1; line-height: 1.25; }
   .log-box {
-    height: 85px;
-    background: rgba(5, 6, 10, 0.9);
-    border: 1px solid rgba(0, 243, 255, 0.2);
+    height: 82px;
+    background: rgba(5, 6, 10, 0.92);
+    border: 1px solid rgba(0, 243, 255, 0.25);
     border-radius: 6px;
     padding: 6px 8px;
     overflow-y: auto;
@@ -230,14 +249,15 @@
   .res-b { color: var(--yellow); font-weight: bold; text-shadow: 0 0 5px var(--yellow); }
   .res-out { color: var(--pink); font-weight: bold; }
   .res-sys { color: var(--cyan); }
+  .memo-wrap { margin-bottom: 6px; }
+  .memo-hint { font-size: 0.65rem; color: #7f8ea3; margin-bottom: 3px; display: flex; justify-content: space-between; }
   .memo-bar {
     display: grid;
     grid-template-columns: repeat(10, 1fr);
     gap: 3px;
-    margin-bottom: 6px;
   }
   .memo-num {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: var(--white);
     text-align: center;
@@ -255,24 +275,25 @@
   .memo-num.confirmed {
     border-color: var(--green);
     color: var(--green);
-    background: rgba(0, 255, 102, 0.15);
+    background: rgba(0, 255, 102, 0.16);
     box-shadow: 0 0 8px var(--green);
   }
   .input-preview {
     display: flex;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 6px;
     height: 32px;
   }
   .preview-slot {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-bottom: 2px solid var(--cyan);
+    background: rgba(0, 243, 255, 0.05);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: bold;
     color: #fff;
   }
@@ -283,8 +304,8 @@
     margin-bottom: 6px;
   }
   .key-btn {
-    background: rgba(14, 17, 26, 0.9);
-    border: 1px solid rgba(0, 243, 255, 0.4);
+    background: rgba(14, 17, 26, 0.95);
+    border: 1px solid rgba(0, 243, 255, 0.45);
     color: var(--cyan);
     padding: 9px 0;
     border-radius: 5px;
@@ -295,12 +316,13 @@
     box-shadow: 0 0 5px rgba(0, 243, 255, 0.15);
   }
   .key-btn:active { background: rgba(0, 243, 255, 0.25); }
-  .key-btn.used { opacity: 0.25; pointer-events: none; }
+  .key-btn.used { opacity: 0.22; pointer-events: none; }
   .action-row {
     display: grid;
-    grid-template-columns: 1fr 1.2fr 1.5fr;
+    grid-template-columns: 0.8fr 1.2fr 1.5fr;
     gap: 6px;
   }
+  .btn-sub { display: block; font-size: 0.6rem; font-weight: normal; opacity: 0.85; margin-top: 1px; }
   .overlay {
     position: absolute;
     inset: 0;
@@ -331,7 +353,7 @@
   .modal-card {
     background: var(--glass);
     border: 1px solid var(--cyan);
-    box-shadow: 0 0 25px rgba(0, 243, 255, 0.3);
+    box-shadow: 0 0 25px rgba(0, 243, 255, 0.35);
     border-radius: 10px;
     padding: 18px;
     width: 100%;
@@ -354,74 +376,77 @@
       <div class="sub-title">DEATHMATCH</div>
     </div>
     <div class="panel">
-      <span class="label">GAME MODE // 접속 모드</span>
+      <div class="label"><span>1. GAME MODE</span><span>대전 방식</span></div>
       <div class="row">
         <div class="btn col selected" id="mode-ai" onclick="selectMode('ai')">1P vs AI</div>
         <div class="btn col" id="mode-pvp" onclick="selectMode('pvp')">2P PASS & PLAY</div>
       </div>
-      <span class="label">SECURITY LEVEL // 암호 자릿수</span>
+      <div class="label"><span>2. SECURITY LEVEL</span><span>비밀코드 자릿수</span></div>
       <div class="row">
-        <div class="btn col" id="diff-3" onclick="selectDiff(3)">EASY (3)</div>
-        <div class="btn col selected" id="diff-4" onclick="selectDiff(4)">NORMAL (4)</div>
-        <div class="btn col" id="diff-5" onclick="selectDiff(5)">HELL (5)</div>
+        <div class="btn col" id="diff-3" onclick="selectDiff(3)">EASY (3자리)</div>
+        <div class="btn col selected" id="diff-4" onclick="selectDiff(4)">NORMAL (4자리)</div>
+        <div class="btn col" id="diff-5" onclick="selectDiff(5)">HELL (5자리)</div>
       </div>
-      <span class="label">SECRET CIPHER // 내 비밀 코드 설정</span>
+      <div class="label"><span id="setup-code-label">3. PLAYER 1 SECRET CODE</span><span>중복 없는 숫자</span></div>
       <div class="code-display" id="setup-code-display"></div>
       <div class="row">
-        <div class="btn col" onclick="randomizeSetupCode()">RANDOMIZE</div>
-        <div class="btn col" onclick="clearSetupCode()">CLEAR</div>
+        <div class="btn col" onclick="randomizeSetupCode()">랜덤 자동생성</div>
+        <div class="btn col" onclick="clearSetupCode()">초기화</div>
       </div>
       <div class="keypad" id="setup-keypad"></div>
     </div>
-    <button class="btn btn-pink" style="width:100%; padding:14px; font-size:1rem;" onclick="confirmSetup()">INITIALIZE LINK // 접속 시작</button>
+    <button class="btn btn-pink" id="btn-start-confirm" style="width:100%; padding:14px; font-size:1rem;" onclick="confirmSetup()">INITIALIZE LINK // 접속 시작</button>
   </div>
 
   <!-- 메인 게임 화면 -->
   <div id="screen-game" class="screen">
     <div>
-      <div class="top-bar" id="top-bar">
+      <div class="top-bar">
         <span id="turn-indicator" style="font-weight:bold; color:#fff;">P1 TURN</span>
-        <span id="my-class-badge" class="class-badge">NETRUNNER</span>
+        <span id="my-class-badge" class="class-badge" onclick="showClassInfo()">NETRUNNER ⓘ</span>
         <button id="btn-skill" class="skill-btn" onclick="useSkill()">SKILL</button>
       </div>
       <div class="enemy-info">
-        <span>MY CODE: <b id="my-code-view" style="color:var(--cyan);">****</b></span>
-        <span>TARGET LEAK: <span id="enemy-revealed" class="revealed-code">????</span></span>
+        <span>내 코드: <b id="my-code-view" style="color:var(--cyan);">****</b></span>
+        <span>상대 유출 코드: <span id="enemy-revealed" class="revealed-code">????</span></span>
       </div>
+      <div class="step-guide" id="step-guide">STEP 1: 중앙 덱을 터치하여 액션 카드를 뽑으세요</div>
     </div>
 
     <div class="center-stage">
       <div id="card-deck" class="card-deck" onclick="drawActionCard()">
         <div class="card-title" id="card-title">[ TAP TO DRAW ]</div>
-        <div class="card-desc" id="card-desc">터치하여 이번 턴 액션 카드 드로우</div>
+        <div class="card-desc" id="card-desc">터치하여 이번 턴 행동 결정</div>
       </div>
-      <div id="status-banner" style="font-size:0.75rem; color:var(--yellow); margin-top:6px; height:16px;"></div>
     </div>
-
     <div>
       <div class="log-box" id="log-box"></div>
-      <div class="memo-bar" id="memo-bar"></div>
+      <div class="memo-wrap">
+        <div class="memo-hint"><span>추리 메모장 (터치: 제외 → 확정 → 해제)</span><span>S:위치일치 B:숫자포함</span></div>
+        <div class="memo-bar" id="memo-bar"></div>
+      </div>
       <div class="input-preview" id="input-preview"></div>
       <div class="keypad" id="game-keypad"></div>
       <div class="action-row">
-        <button class="btn" onclick="backspaceInput()">DEL</button>
-        <button class="btn" id="btn-scan" onclick="submitScan()" disabled>SCAN</button>
-        <button class="btn btn-pink" id="btn-hack" onclick="submitFinalHack()" disabled>FINAL HACK</button>
+        <button class="btn" onclick="backspaceInput()">지우기<span class="btn-sub">DEL</span></button>
+        <button class="btn" id="btn-scan" onclick="submitScan()" disabled>코드 스캔<span class="btn-sub" id="scan-sub">대기중</span></button>
+        <button class="btn btn-pink" id="btn-hack" onclick="submitFinalHack()" disabled>FINAL HACK<span class="btn-sub">정답 도전</span></button>
       </div>
     </div>
   </div>
+
   <!-- 블라인드 오버레이 (2인용 턴 전환) -->
   <div id="overlay-blind" class="overlay" onclick="dismissBlind()">
-    <div style="color:var(--pink); font-size:1.3rem; font-weight:bold; text-shadow:0 0 10px var(--pink); margin-bottom:12px;">ACCESS LOCKED</div>
-    <div id="blind-msg" style="color:var(--cyan); font-size:0.95rem; margin-bottom:24px;">다음 플레이어에게 단말기를 넘기십시오</div>
-    <div class="btn" style="padding:12px 24px;">[ 터치하여 시작 ]</div>
+    <div style="color:var(--pink); font-size:1.35rem; font-weight:bold; text-shadow:0 0 10px var(--pink); margin-bottom:12px;">ACCESS LOCKED</div>
+    <div id="blind-msg" style="color:var(--cyan); font-size:0.95rem; margin-bottom:24px; line-height:1.5;">다음 플레이어에게 단말기를 넘기십시오</div>
+    <div class="btn" style="padding:12px 24px;">[ 화면을 터치하여 시작 ]</div>
   </div>
 
-  <!-- 상호작용 모달 (스킬 선택, 카드 선택 등) -->
+  <!-- 상호작용 모달 (스킬 선택, 카드 선택, 직업 정보) -->
   <div id="overlay-modal" class="overlay">
     <div class="modal-card">
-      <div id="modal-title" style="font-size:1rem; font-weight:bold; color:var(--cyan); margin-bottom:8px;"></div>
-      <div id="modal-desc" style="font-size:0.8rem; color:#ccc; margin-bottom:12px;"></div>
+      <div id="modal-title" style="font-size:1.05rem; font-weight:bold; color:var(--cyan); margin-bottom:8px;"></div>
+      <div id="modal-desc" style="font-size:0.82rem; color:#cbd5e1; margin-bottom:12px; line-height:1.4;"></div>
       <div id="modal-body"></div>
     </div>
   </div>
@@ -430,29 +455,28 @@
   <div id="overlay-win" class="overlay">
     <div id="win-title" class="glitch" style="margin-bottom:12px;">SYSTEM HACKED</div>
     <div id="win-desc" style="color:#fff; font-size:0.95rem; margin-bottom:20px; line-height:1.5;"></div>
-    <button class="btn btn-pink" style="padding:12px 28px;" onclick="location.reload()">REBOOT SYSTEM</button>
+    <button class="btn btn-pink" style="padding:12px 28px;" onclick="location.reload()">REBOOT SYSTEM // 다시하기</button>
   </div>
 </div>
 
 <script>
 const CLASSES = [
-  { id: 'netrunner', name: '넷러너', color: '#00F3FF', cd: 3, passive: false, desc: '다음 턴 상대가 내 코드를 스캔할 때 S/B 결과에 ±1 거짓 오차 전송' },
-  { id: 'auditor', name: '기업 감찰관', color: '#FCEE0A', cd: 3, passive: false, desc: '상대 코드의 특정 자리 숫자가 5 이상인지 4 이하인지 확인' },
-  { id: 'broker', name: '데이터 브로커', color: '#BC13FE', cd: 3, passive: false, desc: '액션 카드를 2장 드로우하여 원하는 1장을 선택' },
-  { id: 'ice', name: '아이스 프로토콜', color: '#00FF66', cd: 0, passive: true, desc: '패시브: 최종 해독 실패 페널티 1회 차단 및 역으로 상대 숫자 1자리 노출' },
-  { id: 'psycho', name: '사이버 사이코', color: '#FF0055', cd: 4, passive: false, desc: '이번 턴 코드 스캔 2회 연속 실행 (2회 모두 아웃 시 내 숫자 1개 공개)' },
-  { id: 'ghost', name: '고스트', color: '#E0E0E0', cd: 3, passive: false, desc: '상대방의 추리 로그 중 가장 최근 기록 1줄을 노이즈 처리하여 삭제' },
-  { id: 'techno', name: '테크노맨서', color: '#FF8800', cd: 99, passive: false, desc: '게임당 1회: 미공개된 내 비밀 코드 숫자 1자리를 중복 없는 새 숫자로 교체' },
-  { id: 'seer', name: '크롬 점술사', color: '#FF00FF', cd: 3, passive: false, desc: '0~9 중 선택한 숫자 1개가 상대 비밀 코드에 포함되었는지 확인' }
+  { id: 'netrunner', name: '넷러너', color: '#00F3FF', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 다음 턴 상대가 내 코드를 스캔할 때 S/B 결과에 ±1 거짓 오차를 섞어 보냅니다.' },
+  { id: 'auditor', name: '기업 감찰관', color: '#FCEE0A', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 상대 코드의 특정 자리 숫자가 5 이상인지 4 이하인지 정확히 확인합니다.' },
+  { id: 'broker', name: '데이터 브로커', color: '#BC13FE', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 액션 카드를 2장 드로우하여 원하는 1장을 선택해 실행합니다.' },
+  { id: 'ice', name: '아이스 프로토콜', color: '#00FF66', cd: 0, passive: true, desc: '패시브: 최종 해독(FINAL HACK) 실패 페널티를 1회 차단하고, 역으로 상대의 숫자 1자리를 강제 노출시킵니다.' },
+  { id: 'psycho', name: '사이버 사이코', color: '#FF0055', cd: 4, passive: false, desc: '액티브(쿨타임 4턴): 이번 턴 코드 스캔을 2회 추가 실행합니다. (단, 2회 모두 OUT이면 내 코드 숫자 1개 공개)' },
+  { id: 'ghost', name: '고스트', color: '#E0E0E0', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 상대방의 추리 로그 중 가장 최근 기록 1줄을 노이즈 처리하여 삭제합니다.' },
+  { id: 'techno', name: '테크노맨서', color: '#FF8800', cd: 99, passive: false, desc: '게임당 1회: 아직 공개되지 않은 내 비밀 코드의 숫자 1자리를 다른 중복되지 않는 새 숫자로 교체합니다.' },
+  { id: 'seer', name: '크롬 점술사', color: '#FF00FF', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 0~9 중 선택한 숫자 1개가 상대 비밀 코드에 포함되어 있는지 여부를 확인합니다.' }
 ];
 
 const CARDS = [
   { id: 'scan', name: '정밀 스캔', type: 'info', desc: '기본 코드 스캔 1회 실행' },
   { id: 'double', name: '더블 스캔', type: 'atk', desc: '이번 턴 코드 스캔 2회 실행' },
-  { id: 'parity', name: '패리티 체크', type: 'info', desc: '상대 비밀 코드 숫자들의 총합이 짝수/홀수인지 즉시 확인' },
-  { id: 'noise', name: '데이터 노이즈', type: 'atk', desc: '다음 턴 상대의 첫 번째 스캔 결과를 노이즈로 방해' }
+  { id: 'parity', name: '패리티 체크', type: 'info', desc: '상대 코드 숫자들의 총합이 짝수/홀수인지 즉시 확인 + 스캔 1회' },
+  { id: 'noise', name: '데이터 노이즈', type: 'atk', desc: '다음 턴 상대의 첫 번째 스캔을 노이즈로 교란 + 스캔 1회' }
 ];
-
 let state = {
   mode: 'ai',
   digits: 4,
@@ -483,10 +507,11 @@ function selectDiff(d) {
   [3, 4, 5].forEach(n => document.getElementById('diff-' + n).classList.toggle('selected', n === d));
   randomizeSetupCode();
 }
+
 function generateRandomCode(len) {
   let pool =;
   let res = [];
-  for(let i=0; i<len; i++) {
+  for(let i = 0; i < len; i++) {
     let idx = Math.floor(Math.random() * pool.length);
     res.push(pool[idx]);
     pool.splice(idx, 1);
@@ -507,7 +532,7 @@ function clearSetupCode() {
 function renderSetupDisplay() {
   const disp = document.getElementById('setup-code-display');
   disp.innerHTML = '';
-  for(let i=0; i<state.digits; i++) {
+  for(let i = 0; i < state.digits; i++) {
     const box = document.createElement('div');
     box.className = 'digit-box';
     box.textContent = state.setupCode[i] !== undefined ? state.setupCode[i] : '_';
@@ -517,12 +542,13 @@ function renderSetupDisplay() {
     const num = parseInt(btn.textContent);
     btn.classList.toggle('used', state.setupCode.includes(num));
   });
+  document.getElementById('btn-start-confirm').disabled = state.setupCode.length !== state.digits;
 }
 
 function renderSetupKeypad() {
   const kp = document.getElementById('setup-keypad');
   kp.innerHTML = '';
-  for(let i=0; i<=9; i++) {
+  for(let i = 0; i <= 9; i++) {
     const btn = document.createElement('div');
     btn.className = 'key-btn';
     btn.textContent = i;
@@ -553,7 +579,6 @@ function createPlayerObj(code, isAI = false) {
     aiCandidates: isAI ? generateAllPermutations(state.digits) : []
   };
 }
-
 function generateAllPermutations(len) {
   let results = [];
   function permute(arr, m = []) {
@@ -578,7 +603,8 @@ function confirmSetup() {
     if(state.setupStep === 1) {
       state.players[1] = createPlayerObj([...state.setupCode], false);
       state.setupStep = 2;
-      document.querySelector('#screen-start .label:last-of-type').textContent = 'PLAYER 2 // 비밀 코드 설정';
+      document.getElementById('setup-code-label').textContent = '3. PLAYER 2 SECRET CODE';
+      document.getElementById('btn-start-confirm').textContent = 'START DEATHMATCH // 대전 시작';
       randomizeSetupCode();
       showBlind('PLAYER 2에게 단말기를 넘겨 비밀 코드를 설정하십시오.');
     } else {
@@ -598,6 +624,7 @@ function startGame() {
   }
   setupTurn();
 }
+
 function setupTurn() {
   const p = state.players[state.turn];
   const opp = state.players[state.turn === 1 ? 2 : 1];
@@ -610,20 +637,20 @@ function setupTurn() {
 
   document.getElementById('turn-indicator').textContent = p.isAI ? 'AI TURN' : `P${state.turn} TURN`;
   const badge = document.getElementById('my-class-badge');
-  badge.textContent = p.cls.name;
+  badge.textContent = `${p.cls.name} ⓘ`;
   badge.style.color = p.cls.color;
 
   const sBtn = document.getElementById('btn-skill');
   sBtn.style.color = p.cls.color;
   if(p.cls.passive) {
-    sBtn.textContent = p.iceUsed ? 'ICE [USED]' : 'ICE [PASSIVE]';
+    sBtn.textContent = p.iceUsed ? 'ICE [사용됨]' : 'ICE [패시브]';
     sBtn.disabled = true;
   } else if(p.cls.id === 'techno') {
-    sBtn.textContent = p.usedOnce ? 'SKILL [USED]' : 'SKILL [1회]';
-    sBtn.disabled = p.usedOnce;
+    sBtn.textContent = p.usedOnce ? 'SKILL [사용됨]' : 'SKILL [1회]';
+    sBtn.disabled = p.usedOnce || p.isAI;
   } else {
-    sBtn.textContent = p.cd > 0 ? `CD (${p.cd})` : 'SKILL READY';
-    sBtn.disabled = p.cd > 0;
+    sBtn.textContent = p.cd > 0 ? `쿨타임 (${p.cd})` : 'SKILL 발동';
+    sBtn.disabled = p.cd > 0 || p.isAI;
   }
 
   document.getElementById('my-code-view').textContent = p.code.map((d, i) => p.revealed[i] ? `[${d}]` : d).join('');
@@ -632,9 +659,9 @@ function setupTurn() {
   const deck = document.getElementById('card-deck');
   deck.className = 'card-deck';
   document.getElementById('card-title').textContent = '[ TAP TO DRAW ]';
-  document.getElementById('card-desc').textContent = '터치하여 이번 턴 액션 카드 드로우';
-  document.getElementById('status-banner').textContent = p.debuffNoise ? 'WARNING: 데이터 노이즈 감지됨' : '';
+  document.getElementById('card-desc').textContent = '터치하여 이번 턴 행동 결정';
 
+  updateStepGuide();
   renderLogs();
   renderMemo();
   renderInputPreview();
@@ -645,6 +672,27 @@ function setupTurn() {
   }
 }
 
+function updateStepGuide() {
+  const p = state.players[state.turn];
+  const guide = document.getElementById('step-guide');
+  if(p.isAI) {
+    guide.textContent = 'AI가 상대 암호 시스템을 분석 중입니다...';
+    guide.style.color = 'var(--pink)';
+  } else if(state.phase === 'draw') {
+    guide.textContent = p.debuffNoise
+      ? '⚠ 노이즈 감지! 중앙 카드를 터치해 뽑으세요'
+      : 'STEP 1: 중앙 덱을 터치하여 액션 카드를 뽑으세요';
+    guide.style.color = 'var(--yellow)';
+  } else {
+    guide.textContent = `STEP 2: 숫자 입력 후 스캔(남은 횟수: ${state.scansLeft}) 또는 최종 해독`;
+    guide.style.color = 'var(--cyan)';
+  }
+}
+
+function showClassInfo() {
+  const p = state.players[state.turn];
+  openModal(`${p.cls.name} (${p.cls.id.toUpperCase()})`, p.cls.desc, ['확인'], () => {});
+}
 function addLog(playerIdx, html) {
   state.players[playerIdx].logs.unshift(html);
   if(state.turn === playerIdx) renderLogs();
@@ -659,7 +707,7 @@ function renderMemo() {
   const p = state.players[state.turn];
   const bar = document.getElementById('memo-bar');
   bar.innerHTML = '';
-  for(let i=0; i<=9; i++) {
+  for(let i = 0; i <= 9; i++) {
     const div = document.createElement('div');
     div.className = 'memo-num' + (p.memo[i] === 1 ? ' excluded' : p.memo[i] === 2 ? ' confirmed' : '');
     div.textContent = i;
@@ -675,7 +723,7 @@ function renderMemo() {
 function renderGameKeypad() {
   const kp = document.getElementById('game-keypad');
   kp.innerHTML = '';
-  for(let i=0; i<=9; i++) {
+  for(let i = 0; i <= 9; i++) {
     const btn = document.createElement('div');
     btn.className = 'key-btn';
     btn.textContent = i;
@@ -701,7 +749,7 @@ function backspaceInput() {
 function renderInputPreview() {
   const prev = document.getElementById('input-preview');
   prev.innerHTML = '';
-  for(let i=0; i<state.digits; i++) {
+  for(let i = 0; i < state.digits; i++) {
     const slot = document.createElement('div');
     slot.className = 'preview-slot';
     slot.textContent = state.currentInput[i] !== undefined ? state.currentInput[i] : '';
@@ -716,9 +764,12 @@ function renderInputPreview() {
 function updateActionButtons() {
   const p = state.players[state.turn];
   const full = state.currentInput.length === state.digits;
-  document.getElementById('btn-scan').disabled = p.isAI || !full || state.scansLeft <= 0;
+  const canScan = !p.isAI && full && state.scansLeft > 0;
+  document.getElementById('btn-scan').disabled = !canScan;
+  document.getElementById('scan-sub').textContent = state.scansLeft > 0 ? `${state.scansLeft}회 가능` : '카드를 뽑으세요';
   document.getElementById('btn-hack').disabled = p.isAI || !full;
 }
+
 function drawActionCard(forcedCard = null) {
   const p = state.players[state.turn];
   if(state.phase !== 'draw' || (p.isAI && !forcedCard)) return;
@@ -753,12 +804,12 @@ function applyActionCard(card) {
     addLog(state.turn, `<span class="res-sys">[노이즈]</span> 다음 턴 상대의 스캔을 교란합니다.`);
     state.scansLeft += 1;
   }
+  updateStepGuide();
   updateActionButtons();
 }
-
 function evaluateGuess(secret, guess) {
   let s = 0, b = 0;
-  for(let i=0; i<secret.length; i++) {
+  for(let i = 0; i < secret.length; i++) {
     if(guess[i] === secret[i]) s++;
     else if(secret.includes(guess[i])) b++;
   }
@@ -802,6 +853,7 @@ function submitScan() {
   state.scansLeft--;
   state.currentInput = [];
   renderInputPreview();
+  updateStepGuide();
   updateActionButtons();
 
   if(state.scansLeft <= 0) {
@@ -860,7 +912,7 @@ function useSkill() {
     p.cd = p.cls.cd;
     if(p.cls.id === 'techno') p.usedOnce = true;
     const sBtn = document.getElementById('btn-skill');
-    sBtn.textContent = p.cls.id === 'techno' ? 'SKILL [USED]' : `CD (${p.cd})`;
+    sBtn.textContent = p.cls.id === 'techno' ? 'SKILL [사용됨]' : `쿨타임 (${p.cd})`;
     sBtn.disabled = true;
   };
 
@@ -876,6 +928,7 @@ function useSkill() {
     state.psychoActive = true;
     state.scansLeft += 2;
     addLog(state.turn, `<span class="res-out">[사이버 사이코]</span> 광폭화! 이번 턴 스캔 +2회`);
+    updateStepGuide();
     updateActionButtons();
     finishSkill();
   } else if(p.cls.id === 'auditor') {
@@ -993,5 +1046,3 @@ initSetup();
 </script>
 </body>
 </html>
-
-
