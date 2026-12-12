@@ -850,5 +850,148 @@ function submitFinalHack() {
   state.currentInput = [];
   setTimeout(endTurn, 800);
 }
+function useSkill() {
+  const p = state.players[state.turn];
+  const oppIdx = state.turn === 1 ? 2 : 1;
+  const opp = state.players[oppIdx];
+  if(p.cls.passive || (p.cls.id === 'techno' && p.usedOnce) || p.cd > 0) return;
+
+  const finishSkill = () => {
+    p.cd = p.cls.cd;
+    if(p.cls.id === 'techno') p.usedOnce = true;
+    const sBtn = document.getElementById('btn-skill');
+    sBtn.textContent = p.cls.id === 'techno' ? 'SKILL [USED]' : `CD (${p.cd})`;
+    sBtn.disabled = true;
+  };
+
+  if(p.cls.id === 'netrunner') {
+    opp.debuffNetrunner = true;
+    addLog(state.turn, `<span class="res-sys">[넷러너]</span> 다음 상대 스캔에 오차 바이러스 주입`);
+    finishSkill();
+  } else if(p.cls.id === 'ghost') {
+    if(opp.logs.length > 0) opp.logs[0] = `<span style="color:#555">[DATA CORRUPTED BY GHOST]</span>`;
+    addLog(state.turn, `<span class="res-sys">[고스트]</span> 상대의 최근 추리 로그 1줄 삭제 완료`);
+    finishSkill();
+  } else if(p.cls.id === 'psycho') {
+    state.psychoActive = true;
+    state.scansLeft += 2;
+    addLog(state.turn, `<span class="res-out">[사이버 사이코]</span> 광폭화! 이번 턴 스캔 +2회`);
+    updateActionButtons();
+    finishSkill();
+  } else if(p.cls.id === 'auditor') {
+    openModal('기업 감찰관', '확인할 상대 코드의 자릿수를 선택하세요.', Array.from({length: state.digits}, (_, i) => i + 1), (pos) => {
+      const val = opp.code[pos - 1];
+      addLog(state.turn, `<span class="res-sys">[감찰관]</span> 상대 ${pos}번째 자리: <b>${val >= 5 ? '5 이상 (HIGH)' : '4 이하 (LOW)'}</b>`);
+      finishSkill();
+    });
+  } else if(p.cls.id === 'seer') {
+    openModal('크롬 점술사', '포함 여부를 확인할 숫자(0~9)를 선택하세요.', [0,1,2,3,4,5,6,7,8,9], (num) => {
+      const has = opp.code.includes(num);
+      addLog(state.turn, `<span class="res-sys">[점술사]</span> 숫자 [${num}] 포함 여부: <b>${has ? '포함됨 (YES)' : '없음 (NO)'}</b>`);
+      finishSkill();
+    });
+  } else if(p.cls.id === 'broker') {
+    const c1 = CARDS[Math.floor(Math.random() * CARDS.length)];
+    const c2 = CARDS[Math.floor(Math.random() * CARDS.length)];
+    openModal('데이터 브로커', '실행할 액션 카드 1장을 선택하세요.', [c1.name, c2.name], (picked) => {
+      const chosen = picked === c1.name ? c1 : c2;
+      finishSkill();
+      applyActionCard(chosen);
+    });
+  } else if(p.cls.id === 'techno') {
+    const avail = p.revealed.map((v, i) => v ? -1 : i + 1).filter(i => i !== -1);
+    if(avail.length === 0) return;
+    openModal('테크노맨서', '교체할 내 미공개 코드 자릿수를 선택하세요.', avail, (pos) => {
+      const pool = [0,1,2,3,4,5,6,7,8,9].filter(n => !p.code.includes(n));
+      const newDigit = pool[Math.floor(Math.random() * pool.length)];
+      p.code[pos - 1] = newDigit;
+      document.getElementById('my-code-view').textContent = p.code.map((d, i) => p.revealed[i] ? `[${d}]` : d).join('');
+      addLog(state.turn, `<span class="res-sys">[테크노맨서]</span> ${pos}번째 숫자를 [${newDigit}]로 재구성 완료`);
+      finishSkill();
+    });
+  }
+}
+
+function openModal(title, desc, options, onSelect) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = options.length <= 2 ? 'row' : 'choice-grid';
+  options.forEach(opt => {
+    const btn = document.createElement('div');
+    btn.className = options.length <= 2 ? 'btn col' : 'key-btn';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.getElementById('overlay-modal').classList.remove('active');
+      onSelect(opt);
+    };
+    grid.appendChild(btn);
+  });
+  body.appendChild(grid);
+  document.getElementById('overlay-modal').classList.add('active');
+}
+
+function endTurn() {
+  state.turn = state.turn === 1 ? 2 : 1;
+  if(state.mode === 'pvp') {
+    showBlind(`ACCESS LOCKED: PLAYER ${state.turn}에게 단말기를 넘기십시오`);
+  }
+  setupTurn();
+}
+
+function showBlind(msg) {
+  document.getElementById('blind-msg').textContent = msg;
+  document.getElementById('overlay-blind').classList.add('active');
+}
+
+function dismissBlind() {
+  document.getElementById('overlay-blind').classList.remove('active');
+}
+
+function runAITurn() {
+  const ai = state.players[2];
+  const human = state.players[1];
+
+  human.revealed.forEach((rev, idx) => {
+    if(rev) ai.aiCandidates = ai.aiCandidates.filter(c => c[idx] === human.code[idx]);
+  });
+
+  if(!ai.cls.passive && ai.cd === 0 && !ai.usedOnce && Math.random() < 0.5) {
+    if(ai.cls.id === 'netrunner') { human.debuffNetrunner = true; ai.cd = ai.cls.cd; }
+    else if(ai.cls.id === 'ghost' && human.logs.length > 0) { human.logs[0] = `<span style="color:#555">[DATA CORRUPTED]</span>`; ai.cd = ai.cls.cd; }
+    else if(ai.cls.id === 'seer') {
+      const num = Math.floor(Math.random() * 10);
+      const has = human.code.includes(num);
+      ai.aiCandidates = ai.aiCandidates.filter(c => c.includes(num) === has);
+      ai.cd = ai.cls.cd;
+    }
+  }
+
+  const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+  applyActionCard(card);
+
+  const aiStep = () => {
+    if(state.turn !== 2) return;
+    if(ai.aiCandidates.length <= 2) {
+      state.currentInput = [...ai.aiCandidates[0]];
+      submitFinalHack();
+      return;
+    }
+    if(state.scansLeft > 0) {
+      const pick = ai.aiCandidates[Math.floor(Math.random() * ai.aiCandidates.length)];
+      state.currentInput = [...pick];
+      submitScan();
+      if(state.scansLeft > 0) setTimeout(aiStep, 800);
+    }
+  };
+  setTimeout(aiStep, 800);
+}
+
+initSetup();
+</script>
+</body>
+</html>
 
 
