@@ -108,46 +108,6 @@
           <button class="snd-btn b-sfx">🔊</button>
           <button id="b-help2" class="snd-btn">?</button>
         </div>
-<body>
-<div id="app">
-  <div id="scr-start" class="screen active">
-    <div>
-      <div style="display:flex;justify-content:flex-end;gap:4px;margin-bottom:2px;">
-        <button class="snd-btn b-bgm">♪ BGM ON</button>
-        <button class="snd-btn b-sfx">🔊 SFX ON</button>
-      </div>
-      <div class="title">NEON CIPHER</div><div class="sub">DEATHMATCH</div>
-    </div>
-    <div class="panel">
-      <div class="lbl"><span>1. GAME MODE</span><span>대전 방식</span></div>
-      <div class="row"><div class="btn col sel" id="m-ai">1P vs AI</div><div class="btn col" id="m-pvp">2P PASS & PLAY</div></div>
-      <div id="ai-lvl-box">
-        <div class="lbl"><span>2. AI DIFFICULTY</span><span>AI 지능 수준</span></div>
-        <div class="row"><div class="btn col" id="ai-1">ROOKIE</div><div class="btn col sel" id="ai-2">PRO</div><div class="btn col" id="ai-3">MASTER</div></div>
-      </div>
-      <div class="lbl"><span>3. SECURITY LEVEL</span><span>자릿수</span></div>
-      <div class="row"><div class="btn col" id="d-3">EASY(3)</div><div class="btn col sel" id="d-4">NORMAL(4)</div><div class="btn col" id="d-5">HELL(5)</div></div>
-      <div class="lbl"><span id="s-lbl">4. PLAYER 1 CODE</span><span>중복 없는 숫자</span></div>
-      <div class="slots" id="s-disp"></div>
-      <div class="row"><div class="btn col" id="b-rand">랜덤 생성</div><div class="btn col" id="b-clr">초기화</div></div>
-      <div class="keypad" id="s-kp"></div>
-    </div>
-    <div class="row" style="margin:0;">
-      <button class="btn" id="b-help1" style="flex:.9;padding:12px 4px;">? 가이드</button>
-      <button class="btn btn-pink" id="b-go" style="flex:2;padding:12px;">INITIALIZE // 시작</button>
-    </div>
-  </div>
-  <div id="scr-game" class="screen">
-    <div>
-      <div class="top-bar">
-        <span id="t-ind" style="font-weight:bold;color:#fff;">P1 TURN</span>
-        <span id="c-bdg" class="badge">CLASS ⓘ</span>
-        <button id="b-skl" class="badge" style="background:rgba(0,0,0,.8);">SKILL</button>
-        <div style="display:flex;gap:3px;">
-          <button class="snd-btn b-bgm">♪</button>
-          <button class="snd-btn b-sfx">🔊</button>
-          <button id="b-help2" class="snd-btn">?</button>
-        </div>
       </div>
       <div class="info-bar">
         <span>내 코드: <b id="my-code" style="color:var(--cyan);">****</b></span>
@@ -251,7 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
       b.textContent = b.textContent.length > 2 ? (sfxOn ? '🔊 SFX ON' : '🔊 SFX OFF') : '🔊';
     });
   };
-
   const CLS = [
     { id: 'net', name: '넷러너', col: '#00F3FF', cd: 3, desc: '액티브(3턴): 다음 상대 스캔 결과에 ±1 거짓 오차를 섞습니다.' },
     { id: 'aud', name: '기업 감찰관', col: '#FCEE0A', cd: 3, desc: '액티브(3턴): 상대 코드의 특정 자리 숫자가 5 이상인지 4 이하인지 확인합니다.' },
@@ -312,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modal('SYSTEM MANUAL // 가이드', body, ['닫기'], () => {}, tHtml);
     document.querySelectorAll('#mod-tab .tab').forEach(b => b.onclick = () => { sfx.tap(); help(b.dataset.t); });
   }
+
   function renderSetup() {
     $('s-disp').innerHTML = Array.from({ length: st.len }, (_, i) => '<div class="slot">' + (st.sCode[i] ?? '_') + '</div>').join('');
     document.querySelectorAll('#s-kp .key-btn').forEach(b => b.classList.toggle('used', st.sCode.includes(+b.textContent)));
@@ -325,7 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
       $(elId).appendChild(b);
     });
   }
-
   const mkPlayer = (code, ai) => ({ code, ai, cls: CLS[Math.random() * CLS.length | 0], cd: 0, once: 0, ice: 0, rev: Array(st.len).fill(0), bPos: -1, bVal: null, logs: [], memo: Array(10).fill(0), noi: 0, net: 0, emp: 0, cand: ai ? perms(st.len) : [] });
   function start() {
     $('scr-start').classList.remove('active'); $('scr-game').classList.add('active');
@@ -435,7 +394,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (st.scans <= 0 && !p.ai) { if (st.coach) { st.coach = 0; updCoach(); } setTimeout(showReport, 700); }
   }
   const evalSB = (sec, g) => { let s = 0, b = 0; sec.forEach((v, i) => g[i] === v ? s++ : sec.includes(g[i]) && b++); return { s, b }; };
-
   function runOneScan(g, isMir) {
     const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
     let { s, b } = evalSB(op.code, g), w = '';
@@ -587,3 +545,5 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
+
