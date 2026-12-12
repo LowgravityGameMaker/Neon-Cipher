@@ -814,6 +814,313 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStepGuide();
     updateActionButtons();
   }
+  function evaluateGuess(secret, guess) {
+    let s = 0, b = 0;
+    for (let i = 0; i < secret.length; i++) {
+      if (guess[i] === secret[i]) s++;
+      else if (secret.includes(guess[i])) b++;
+    }
+    return { s: s, b: b };
+  }
+
+  function executeSingleScan(guess, isMirror) {
+    const p = state.players[state.turn];
+    const opp = state.players[state.turn === 1 ? 2 : 1];
+    const res = evaluateGuess(opp.code, guess);
+    let s = res.s, b = res.b;
+    let warnHtml = '';
+
+    if (!isMirror && p.debuffNoise) {
+      p.debuffNoise = false;
+      s = Math.floor(Math.random() * (state.digits + 1));
+      b = Math.floor(Math.random() * (state.digits - s + 1));
+      warnHtml = '<span class="warn-line">⚠ 데이터 노이즈 교란됨: 가짜 결과입니다!</span>';
+      updateStatusBox();
+    } else if (!isMirror && p.debuffNetrunner) {
+      p.debuffNetrunner = false;
+      const shift = Math.random() < 0.5 ? 1 : -1;
+      if (Math.random() < 0.5) s = Math.max(0, Math.min(state.digits, s + shift));
+      else b = Math.max(0, Math.min(state.digits, b + shift));
+      warnHtml = '<span class="warn-line">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>';
+      updateStatusBox();
+    } else if (p.isAI) {
+      p.aiCandidates = p.aiCandidates.filter(c => {
+        const r = evaluateGuess(c, guess);
+        return r.s === s && r.b === b;
+      });
+    }
+
+    const prefix = isMirror ? '<span class="res-sys">[미러]</span> ' : '';
+    const resStr = (s === 0 && b === 0)
+      ? '<span class="res-out">OUT</span>'
+      : '<span class="res-s">' + s + 'S</span> <span class="res-b">' + b + 'B</span>';
+    addLog(state.turn, prefix + '[' + guess.join('') + '] → ' + resStr + warnHtml);
+    state.turnSummary.push('• ' + prefix + '스캔 <b>[' + guess.join('') + ']</b> → ' + resStr + warnHtml);
+    return { s: s, b: b };
+  }
+
+  function submitScan() {
+    const p = state.players[state.turn];
+    if (state.currentInput.length !== state.digits || state.scansLeft <= 0) return;
+
+    const guess = state.currentInput.slice();
+    const res = executeSingleScan(guess, false);
+    if (state.mirrorActive) {
+      state.mirrorActive = false;
+      executeSingleScan(guess.slice().reverse(), true);
+    }
+
+    if (state.psychoActive && res.s === 0 && res.b === 0) state.psychoOuts++;
+    state.scansLeft--;
+    state.currentInput = [];
+    renderInputPreview();
+    updateStepGuide();
+    updateActionButtons();
+
+    if (state.scansLeft <= 0) {
+      if (state.psychoActive && state.psychoOuts >= 2) {
+        revealOneDigit(state.turn, '사이버 사이코 반동');
+      }
+      finishTurnWithReport();
+    }
+  }
+  function revealOneDigit(targetIdx, reason) {
+    const target = state.players[targetIdx];
+    const unrevealed = target.revealed.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+    if (unrevealed.length > 0) {
+      const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+      target.revealed[pick] = true;
+      const msg = '<span class="res-out">[유출: ' + reason + ']</span> P' + targetIdx + '의 ' + (pick + 1) + '번째 숫자 <b>[' + target.code[pick] + ']</b> 공개!';
+      addLog(1, msg);
+      addLog(2, msg);
+      state.turnSummary.push('• ' + msg);
+    }
+  }
+
+  function submitFinalHack() {
+    const p = state.players[state.turn];
+    const oppIdx = state.turn === 1 ? 2 : 1;
+    const opp = state.players[oppIdx];
+    if (state.currentInput.length !== state.digits) return;
+
+    const guess = state.currentInput.slice();
+    const win = guess.every((v, i) => v === opp.code[i]);
+
+    if (win) {
+      document.getElementById('win-title').textContent = p.isAI ? 'AI OVERRIDE' : 'PLAYER ' + state.turn + ' WIN';
+      document.getElementById('win-desc').innerHTML = '최종 해독 성공! 상대 비밀 코드: <b style="color:var(--cyan)">' + opp.code.join('') + '</b>';
+      document.getElementById('overlay-win').classList.add('active');
+      return;
+    }
+
+    addLog(state.turn, '<span class="res-out">[해독 실패]</span> [' + guess.join('') + '] 불일치!');
+    state.turnSummary.push('• 최종 해독 <b>[' + guess.join('') + ']</b> <span class="res-out">실패!</span>');
+    if (p.cls.id === 'ice' && !p.iceUsed) {
+      p.iceUsed = true;
+      addLog(state.turn, '<span class="res-s">[ICE 발동]</span> 페널티 차단 및 역해킹!');
+      state.turnSummary.push('• <span class="res-s">ICE 패시브 발동:</span> 페널티 방어 및 역공!');
+      revealOneDigit(oppIdx, 'ICE 프로토콜 역공');
+    } else {
+      revealOneDigit(state.turn, '해독 실패 페널티');
+    }
+    state.currentInput = [];
+    finishTurnWithReport();
+  }
+
+  function finishTurnWithReport() {
+    const p = state.players[state.turn];
+    const actor = p.isAI ? 'AI (적 시스템)' : 'PLAYER ' + state.turn;
+    document.getElementById('report-title').textContent = actor + ' // 턴 결과 보고';
+    document.getElementById('report-list').innerHTML = state.turnSummary.join('<br>');
+    document.getElementById('overlay-report').classList.add('active');
+  }
+
+  function confirmReportAndNext() {
+    document.getElementById('overlay-report').classList.remove('active');
+    endTurn();
+  }
+
+  function useSkill() {
+    const p = state.players[state.turn];
+    const opp = state.players[state.turn === 1 ? 2 : 1];
+    if (p.debuffEmp || p.cls.passive || (p.cls.id === 'techno' && p.usedOnce) || p.cd > 0) return;
+
+    const finishSkill = () => {
+      p.cd = p.cls.cd;
+      if (p.cls.id === 'techno') p.usedOnce = true;
+      const sBtn = document.getElementById('btn-skill');
+      sBtn.textContent = p.cls.id === 'techno' ? 'SKILL [사용됨]' : '쿨타임 (' + p.cd + ')';
+      sBtn.disabled = true;
+    };
+
+    if (p.cls.id === 'netrunner') {
+      opp.debuffNetrunner = true;
+      addLog(state.turn, '<span class="res-sys">[넷러너]</span> 다음 상대 스캔에 오차 바이러스 주입');
+      state.turnSummary.push('• 스킬 <b>[넷러너]</b> 발동: 상대 다음 스캔에 ±1 오차 주입');
+      finishSkill();
+    } else if (p.cls.id === 'ghost') {
+      if (opp.logs.length > 0) opp.logs[0] = '<span style="color:#555">[DATA CORRUPTED BY GHOST]</span>';
+      addLog(state.turn, '<span class="res-sys">[고스트]</span> 상대의 최근 추리 로그 1줄 삭제 완료');
+      state.turnSummary.push('• 스킬 <b>[고스트]</b> 발동: 상대 최근 로그 1줄 삭제');
+      finishSkill();
+    } else if (p.cls.id === 'psycho') {
+      state.psychoActive = true;
+      state.scansLeft += 2;
+      addLog(state.turn, '<span class="res-out">[사이버 사이코]</span> 광폭화! 이번 턴 스캔 +2회');
+      state.turnSummary.push('• 스킬 <b>[사이버 사이코]</b> 발동: 이번 턴 스캔 +2회');
+      updateStepGuide();
+      updateActionButtons();
+      finishSkill();
+    }
+    } else if (p.cls.id === 'auditor') {
+      openModal('기업 감찰관', '확인할 상대 코드의 자릿수를 선택하세요.', Array.from({ length: state.digits }, (_, i) => i + 1), (pos) => {
+        const val = opp.code[pos - 1];
+        const res = val >= 5 ? '5 이상 (HIGH)' : '4 이하 (LOW)';
+        addLog(state.turn, '<span class="res-sys">[감찰관]</span> 상대 ' + pos + '번째 자리: <b>' + res + '</b>');
+        state.turnSummary.push('• 스킬 <b>[감찰관]</b>: 상대 ' + pos + '번째 자리 = ' + res);
+        finishSkill();
+      });
+    } else if (p.cls.id === 'seer') {
+      openModal('크롬 점술사', '포함 여부를 확인할 숫자(0~9)를 선택하세요.', getDigitPool(), (num) => {
+        const has = opp.code.includes(num);
+        const res = has ? '포함됨 (YES)' : '없음 (NO)';
+        addLog(state.turn, '<span class="res-sys">[점술사]</span> 숫자 [' + num + '] 포함 여부: <b>' + res + '</b>');
+        state.turnSummary.push('• 스킬 <b>[점술사]</b>: 숫자 [' + num + '] = ' + res);
+        finishSkill();
+      });
+    } else if (p.cls.id === 'broker') {
+      const c1 = CARDS[Math.floor(Math.random() * CARDS.length)];
+      const c2 = CARDS[Math.floor(Math.random() * CARDS.length)];
+      openModal('데이터 브로커', '실행할 액션 카드 1장을 선택하세요.', [c1.name, c2.name], (picked) => {
+        const chosen = picked === c1.name ? c1 : c2;
+        finishSkill();
+        applyActionCard(chosen);
+      });
+    } else if (p.cls.id === 'techno') {
+      const avail = p.revealed.map((v, i) => v ? -1 : i + 1).filter(i => i !== -1);
+      if (avail.length === 0) return;
+      openModal('테크노맨서', '교체할 내 미공개 코드 자릿수를 선택하세요.', avail, (pos) => {
+        const pool = getDigitPool().filter(n => !p.code.includes(n));
+        const newDigit = pool[Math.floor(Math.random() * pool.length)];
+        p.code[pos - 1] = newDigit;
+        document.getElementById('my-code-view').textContent = p.code.map((d, i) => p.revealed[i] ? '[' + d + ']' : d).join('');
+        addLog(state.turn, '<span class="res-sys">[테크노맨서]</span> ' + pos + '번째 숫자를 [' + newDigit + ']로 재구성 완료');
+        state.turnSummary.push('• 스킬 <b>[테크노맨서]</b>: ' + pos + '번째 코드 숫자 교체');
+        finishSkill();
+      });
+    }
+  }
+
+  function openModal(title, desc, options, onSelect, tabsHtml) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-tabs').innerHTML = tabsHtml || '';
+    document.getElementById('modal-desc').innerHTML = desc;
+    const body = document.getElementById('modal-body');
+    body.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = options.length <= 2 ? 'row' : 'choice-grid';
+    options.forEach(opt => {
+      const btn = document.createElement('div');
+      btn.className = options.length <= 2 ? 'btn col' : 'key-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        document.getElementById('overlay-modal').classList.remove('active');
+        onSelect(opt);
+      });
+      grid.appendChild(btn);
+    });
+    body.appendChild(grid);
+    document.getElementById('overlay-modal').classList.add('active');
+  }
+
+  function endTurn() {
+    state.players[state.turn].debuffEmp = false;
+    state.turn = state.turn === 1 ? 2 : 1;
+    if (state.mode === 'pvp') {
+      showBlind('ACCESS LOCKED: PLAYER ' + state.turn + '에게 단말기를 넘기십시오');
+    }
+    setupTurn();
+  }
+
+  function showBlind(msg) {
+    document.getElementById('blind-msg').textContent = msg;
+    document.getElementById('overlay-blind').classList.add('active');
+  }
+
+  function dismissBlind() {
+    document.getElementById('overlay-blind').classList.remove('active');
+  }
+
+  function runAITurn() {
+    const ai = state.players[2];
+    const human = state.players[1];
+
+    human.revealed.forEach((rev, idx) => {
+      if (rev) ai.aiCandidates = ai.aiCandidates.filter(c => c[idx] === human.code[idx]);
+    });
+
+    if (!ai.debuffEmp && !ai.cls.passive && ai.cd === 0 && !ai.usedOnce && Math.random() < 0.5) {
+      if (ai.cls.id === 'netrunner') {
+        human.debuffNetrunner = true; ai.cd = ai.cls.cd;
+        state.turnSummary.push('• AI 스킬 <b>[넷러너]</b> 발동: 당신의 다음 스캔에 오차 바이러스 주입!');
+      } else if (ai.cls.id === 'ghost' && human.logs.length > 0) {
+        human.logs[0] = '<span style="color:#555">[DATA CORRUPTED]</span>'; ai.cd = ai.cls.cd;
+        state.turnSummary.push('• AI 스킬 <b>[고스트]</b> 발동: 당신의 최근 추리 로그 1줄 삭제!');
+      } else if (ai.cls.id === 'seer') {
+        const num = Math.floor(Math.random() * 10);
+        const has = human.code.includes(num);
+        ai.aiCandidates = ai.aiCandidates.filter(c => c.includes(num) === has);
+        ai.cd = ai.cls.cd;
+        state.turnSummary.push('• AI 스킬 <b>[크롬 점술사]</b> 발동: 숫자 [' + num + '] 포함 여부 스캔!');
+      }
+    }
+
+    const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+    applyActionCard(card);
+
+    const aiStep = () => {
+      if (state.turn !== 2) return;
+      if (ai.aiCandidates.length <= 2) {
+        state.currentInput = ai.aiCandidates[0].slice();
+        submitFinalHack();
+        return;
+      }
+      if (state.scansLeft > 0) {
+        const pick = ai.aiCandidates[Math.floor(Math.random() * ai.aiCandidates.length)];
+        state.currentInput = pick.slice();
+        submitScan();
+        if (state.scansLeft > 0) setTimeout(aiStep, 400);
+      }
+    };
+    setTimeout(aiStep, 400);
+  }
+
+  document.getElementById('mode-ai').addEventListener('click', () => selectMode('ai'));
+  document.getElementById('mode-pvp').addEventListener('click', () => selectMode('pvp'));
+  document.getElementById('diff-3').addEventListener('click', () => selectDiff(3));
+  document.getElementById('diff-4').addEventListener('click', () => selectDiff(4));
+  document.getElementById('diff-5').addEventListener('click', () => selectDiff(5));
+  document.getElementById('btn-rand').addEventListener('click', randomizeSetupCode);
+  document.getElementById('btn-clear').addEventListener('click', clearSetupCode);
+  document.getElementById('btn-help-start').addEventListener('click', () => showHelpModal('turn'));
+  document.getElementById('btn-help-game').addEventListener('click', () => showHelpModal('turn'));
+  document.getElementById('btn-start-confirm').addEventListener('click', confirmSetup);
+  document.getElementById('my-class-badge').addEventListener('click', showClassInfo);
+  document.getElementById('btn-skill').addEventListener('click', useSkill);
+  document.getElementById('card-deck').addEventListener('click', () => drawActionCard());
+  document.getElementById('btn-del').addEventListener('click', backspaceInput);
+  document.getElementById('btn-scan').addEventListener('click', submitScan);
+  document.getElementById('btn-hack').addEventListener('click', submitFinalHack);
+  document.getElementById('btn-report-ok').addEventListener('click', confirmReportAndNext);
+  document.getElementById('overlay-blind').addEventListener('click', dismissBlind);
+  document.getElementById('btn-reboot').addEventListener('click', () => location.reload());
+
+  renderSetupKeypad();
+  randomizeSetupCode();
+});
+</script>
+</body>
+</html>
 
 
 
