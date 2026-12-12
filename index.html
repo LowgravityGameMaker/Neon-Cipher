@@ -3,1124 +3,429 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NEON CIPHER: DEATHMATCH</title>
 <style>
   :root {
     --bg: #07080C; --cyan: #00F3FF; --pink: #FF0055; --yellow: #FCEE0A;
-    --purple: #BC13FE; --green: #00FF66; --orange: #FF8800; --magenta: #FF00FF;
-    --white: #E0E0E0; --glass: rgba(14, 17, 26, 0.94);
+    --green: #00FF66; --white: #E0E0E0; --glass: rgba(14, 17, 26, 0.95);
   }
-  * {
-    box-sizing: border-box; margin: 0; padding: 0; user-select: none;
-    -webkit-tap-highlight-color: transparent; font-family: 'Courier New', Courier, monospace;
-  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; font-family: monospace; }
   body {
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
-    background-size: 24px 24px; color: var(--white);
-    height: 100dvh; width: 100vw; overflow: hidden;
-    display: flex; justify-content: center; align-items: center;
+    background: var(--bg); color: var(--white); height: 100dvh; overflow: hidden;
+    background-image: linear-gradient(rgba(0,243,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,243,255,.04) 1px, transparent 1px);
+    background-size: 24px 24px; display: flex; justify-content: center;
   }
-  #app {
-    width: 100%; max-width: 480px; height: 100dvh;
-    display: flex; flex-direction: column; position: relative;
-    border-left: 1px solid rgba(0, 243, 255, 0.15);
-    border-right: 1px solid rgba(0, 243, 255, 0.15);
-  }
-  .screen {
-    display: none; flex-direction: column; height: 100%; width: 100%;
-    padding: 10px 12px; justify-content: space-between;
-  }
+  #app { width: 100%; max-width: 480px; height: 100dvh; display: flex; flex-direction: column; position: relative; border-inline: 1px solid rgba(0,243,255,.15); }
+  .screen { display: none; flex-direction: column; height: 100%; padding: 10px; justify-content: space-between; }
   .screen.active { display: flex; }
-  .neon-title {
-    text-align: center; font-size: 1.65rem; font-weight: 900; letter-spacing: 2px;
-    color: var(--cyan); text-shadow: 0 0 8px var(--cyan), 0 0 20px rgba(0, 243, 255, 0.5);
-    margin-top: 4px;
+  .title { text-align: center; font-size: 1.6rem; font-weight: 900; color: var(--cyan); text-shadow: 0 0 12px var(--cyan); }
+  .sub { text-align: center; font-size: .75rem; color: var(--pink); letter-spacing: 3px; margin-bottom: 6px; }
+  .panel, .modal-card { background: var(--glass); backdrop-filter: blur(8px); border: 1px solid rgba(0,243,255,.35); border-radius: 10px; padding: 12px; }
+  .btn, .key-btn {
+    background: rgba(10,14,22,.9); border: 1px solid rgba(0,243,255,.5); color: var(--cyan);
+    padding: 9px 4px; border-radius: 6px; font-size: .85rem; font-weight: bold; cursor: pointer; text-align: center;
   }
-  .sub-title {
-    text-align: center; font-size: 0.75rem; color: var(--pink);
-    letter-spacing: 4px; margin-bottom: 6px; text-shadow: 0 0 5px var(--pink);
-  }
-  .panel {
-    background: var(--glass); backdrop-filter: blur(8px);
-    border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 10px;
-    padding: 12px; box-shadow: 0 0 20px rgba(0, 0, 0, 0.85);
-  }
-  .btn {
-    background: rgba(10, 14, 22, 0.9); border: 1px solid rgba(0, 243, 255, 0.5);
-    color: var(--cyan); padding: 10px 6px; border-radius: 6px;
-    font-size: 0.85rem; font-weight: bold; cursor: pointer;
-    text-align: center; transition: all 0.12s;
-  }
-  .btn:active { transform: scale(0.96); }
-  .btn.selected {
-    background: rgba(0, 243, 255, 0.22); border-color: var(--cyan);
-    box-shadow: 0 0 12px rgba(0, 243, 255, 0.5); color: #fff;
-  }
-  .btn-pink {
-    border-color: var(--pink); color: var(--pink);
-    box-shadow: 0 0 10px rgba(255, 0, 85, 0.35);
-  }
-  .btn-pink:active, .btn-pink.selected {
-    background: rgba(255, 0, 85, 0.25); box-shadow: 0 0 16px var(--pink); color: #fff;
-  }
-  .btn:disabled { opacity: 0.28; pointer-events: none; box-shadow: none; }
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .btn:active, .key-btn:active { transform: scale(.96); background: rgba(0,243,255,.25); }
+  .btn.sel { background: rgba(0,243,255,.22); border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,243,255,.5); color: #fff; }
+  .btn-pink { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 10px rgba(255,0,85,.3); }
+  .btn:disabled, .key-btn.used { opacity: .25; pointer-events: none; }
+  .row { display: flex; gap: 6px; margin-bottom: 8px; }
   .col { flex: 1; }
-  .label {
-    font-size: 0.72rem; color: #9aa5ce; margin-bottom: 5px;
-    display: flex; justify-content: space-between;
-  }
-  .code-display { display: flex; justify-content: center; gap: 8px; margin: 8px 0 10px; }
-  .digit-box {
-    width: 40px; height: 46px; border: 1px solid var(--cyan); border-radius: 6px;
-    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
-    font-weight: bold; color: #fff; background: rgba(0, 243, 255, 0.08);
-    box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.25);
-  }
-  .top-bar {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 8px; background: var(--glass);
-    border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px;
-    font-size: 0.78rem; gap: 4px;
-  }
-  .help-mini {
-    padding: 4px 7px; border: 1px solid #8892b0; color: #cbd5e1;
-    border-radius: 4px; font-size: 0.72rem; cursor: pointer; background: rgba(0,0,0,0.6);
-  }
-  .class-badge {
-    padding: 4px 7px; border-radius: 4px; font-weight: bold;
-    border: 1px solid currentColor; box-shadow: 0 0 8px currentColor;
-    font-size: 0.72rem; cursor: pointer;
-  }
-  .skill-btn {
-    padding: 5px 8px; font-size: 0.72rem; font-weight: bold; border-radius: 4px;
-    background: rgba(0,0,0,0.85); border: 1px solid currentColor;
-    color: inherit; cursor: pointer; box-shadow: 0 0 8px currentColor;
-  }
-  .skill-btn:disabled { opacity: 0.28; box-shadow: none; cursor: default; }
-  .enemy-info {
-    display: flex; justify-content: space-between; font-size: 0.74rem;
-    padding: 4px 8px; background: rgba(0, 0, 0, 0.45); border-radius: 4px; margin-top: 3px;
-  }
-  .revealed-code { color: var(--pink); font-weight: bold; letter-spacing: 2px; }
-  .status-box {
-    font-size: 0.72rem; padding: 4px 8px; border-radius: 4px; margin-top: 3px;
-    border: 1px solid rgba(0, 243, 255, 0.3); background: rgba(0, 243, 255, 0.06);
-    color: var(--cyan); text-align: center; font-weight: bold;
-  }
-  .status-box.danger {
-    border-color: var(--pink); background: rgba(255, 0, 85, 0.16);
-    color: #ff6b9d; box-shadow: 0 0 8px rgba(255, 0, 85, 0.25);
-  }
-  .step-guide {
-    text-align: center; font-size: 0.74rem; font-weight: bold;
-    color: var(--yellow); background: rgba(252, 238, 10, 0.1);
-    border: 1px solid rgba(252, 238, 10, 0.4); padding: 5px;
-    border-radius: 4px; margin-top: 3px;
-  }
-  .center-stage {
-    flex: 1; display: flex; flex-direction: column; justify-content: center;
-    align-items: center; position: relative; min-height: 102px; margin: 3px 0;
-  }
-  @keyframes pulseGlow {
-    0%, 100% { box-shadow: 0 0 14px rgba(0, 243, 255, 0.45); transform: scale(1); }
-    50% { box-shadow: 0 0 28px rgba(0, 243, 255, 0.95); transform: scale(1.03); }
-  }
-  .card-deck {
-    width: 215px; height: 100px; border: 2px solid var(--cyan); border-radius: 10px;
-    background: linear-gradient(135deg, rgba(0,243,255,0.18), rgba(14,17,26,0.96));
-    backdrop-filter: blur(10px); display: flex; flex-direction: column;
-    justify-content: center; align-items: center; cursor: pointer;
-    text-align: center; padding: 8px; transition: transform 0.35s, opacity 0.25s;
-  }
-  .card-deck.ready-pulse { animation: pulseGlow 1.4s infinite; border-color: var(--yellow); }
-  .card-deck.flipped { transform: rotateY(360deg); animation: none; }
-  .card-deck.atk {
-    border-color: var(--pink);
-    background: linear-gradient(135deg, rgba(255,0,85,0.22), rgba(14,17,26,0.96));
-    box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
-  }
-  .card-title { font-size: 0.9rem; font-weight: bold; margin-bottom: 3px; color: #fff; }
-  .card-desc { font-size: 0.67rem; color: #cbd5e1; line-height: 1.25; }
-  .bottom-controls { transition: opacity 0.25s, filter 0.25s; }
-  .bottom-controls.locked { opacity: 0.32; pointer-events: none; filter: grayscale(0.6); }
-  .log-box {
-    height: 76px; background: rgba(5, 6, 10, 0.92);
-    border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 6px;
-    padding: 5px 8px; overflow-y: auto; font-size: 0.74rem;
-    line-height: 1.38; margin-bottom: 5px;
-  }
-  .log-entry { border-bottom: 1px dashed rgba(255,255,255,0.08); padding: 2px 0; }
-  .warn-line { display: block; color: #ff4d88; font-size: 0.68rem; font-weight: bold; margin-top: 1px; }
-  .res-s { color: var(--green); font-weight: bold; }
-  .res-b { color: var(--yellow); font-weight: bold; }
-  .res-out { color: var(--pink); font-weight: bold; }
-  .res-sys { color: var(--cyan); }
-  .memo-wrap { margin-bottom: 4px; }
-  .memo-hint {
-    font-size: 0.63rem; color: #8892b0; margin-bottom: 2px;
-    display: flex; justify-content: space-between;
-  }
-  .memo-bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
-  .memo-num {
-    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.2);
-    color: var(--white); text-align: center; padding: 4px 0;
-    border-radius: 4px; font-size: 0.78rem; font-weight: bold; cursor: pointer;
-  }
-  .memo-num.excluded { opacity: 0.2; text-decoration: line-through; border-color: transparent; }
-  .memo-num.confirmed {
-    border-color: var(--green); color: var(--green);
-    background: rgba(0, 255, 102, 0.16); box-shadow: 0 0 8px var(--green);
-  }
-  .input-preview {
-    display: flex; justify-content: center; gap: 8px;
-    margin-bottom: 4px; height: 28px;
-  }
-  .preview-slot {
-    width: 28px; height: 28px; border-bottom: 2px solid var(--cyan);
-    background: rgba(0, 243, 255, 0.05); display: flex;
-    align-items: center; justify-content: center;
-    font-size: 1.05rem; font-weight: bold; color: #fff;
-  }
-  .keypad {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 4px; margin-bottom: 5px;
-  }
-  .key-btn {
-    background: rgba(14, 17, 26, 0.95); border: 1px solid rgba(0, 243, 255, 0.45);
-    color: var(--cyan); padding: 7px 0; border-radius: 5px;
-    font-size: 0.98rem; font-weight: bold; text-align: center; cursor: pointer;
-  }
-  .key-btn:active { background: rgba(0, 243, 255, 0.25); }
-  .key-btn.used { opacity: 0.22; pointer-events: none; }
-  .action-row {
-    display: grid; grid-template-columns: 0.8fr 1.2fr 1.5fr; gap: 6px;
-  }
-  .btn-sub {
-    display: block; font-size: 0.58rem; font-weight: normal;
-    opacity: 0.85; margin-top: 1px;
-  }
-  .overlay {
-    position: absolute; inset: 0; background: rgba(5, 6, 9, 0.96);
-    z-index: 100; display: none; flex-direction: column;
-    justify-content: center; align-items: center; padding: 16px; text-align: center;
-  }
+  .lbl { font-size: .72rem; color: #9aa5ce; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .slots { display: flex; justify-content: center; gap: 8px; margin: 6px 0 8px; }
+  .slot { width: 34px; height: 38px; border: 1px solid var(--cyan); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; background: rgba(0,243,255,.07); }
+  .keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: var(--glass); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; font-size: .78rem; gap: 4px; }
+  .badge { padding: 3px 6px; border-radius: 4px; font-weight: bold; border: 1px solid currentColor; box-shadow: 0 0 8px currentColor; font-size: .72rem; cursor: pointer; }
+  .info-bar { display: flex; justify-content: space-between; font-size: .74rem; padding: 4px 8px; background: rgba(0,0,0,.45); border-radius: 4px; margin-top: 3px; }
+  .status-box { font-size: .72rem; padding: 4px 8px; border-radius: 4px; margin-top: 3px; border: 1px solid rgba(0,243,255,.3); background: rgba(0,243,255,.06); color: var(--cyan); text-align: center; font-weight: bold; }
+  .status-box.danger { border-color: var(--pink); background: rgba(255,0,85,.18); color: #ff6b9d; }
+  .guide-bar { text-align: center; font-size: .74rem; font-weight: bold; color: var(--yellow); background: rgba(252,238,10,.1); border: 1px solid rgba(252,238,10,.4); padding: 5px; border-radius: 4px; margin-top: 3px; }
+  .stage { flex: 1; display: flex; justify-content: center; align-items: center; min-height: 96px; margin: 3px 0; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 12px rgba(0,243,255,.4); } 50% { box-shadow: 0 0 26px var(--yellow); transform: scale(1.03); } }
+  .deck { width: 215px; height: 96px; border: 2px solid var(--cyan); border-radius: 10px; background: linear-gradient(135deg, rgba(0,243,255,.18), var(--glass)); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; text-align: center; padding: 8px; transition: .35s; }
+  .deck.pulse { animation: pulse 1.4s infinite; border-color: var(--yellow); }
+  .deck.flip { transform: rotateY(360deg); animation: none; }
+  .deck.atk { border-color: var(--pink); background: linear-gradient(135deg, rgba(255,0,85,.22), var(--glass)); }
+  .bottom.locked { opacity: .3; pointer-events: none; }
+  .logs { height: 74px; background: rgba(5,6,10,.92); border: 1px solid rgba(0,243,255,.25); border-radius: 6px; padding: 5px 8px; overflow-y: auto; font-size: .74rem; line-height: 1.38; margin-bottom: 5px; }
+  .log-item { border-bottom: 1px dashed rgba(255,255,255,.08); padding: 2px 0; }
+  .warn { display: block; color: #ff4d88; font-size: .68rem; font-weight: bold; }
+  .memo { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin: 3px 0 5px; }
+  .m-num { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); text-align: center; padding: 4px 0; border-radius: 4px; font-size: .78rem; font-weight: bold; cursor: pointer; }
+  .m-num.ex { opacity: .2; text-decoration: line-through; }
+  .m-num.ok { border-color: var(--green); color: var(--green); background: rgba(0,255,102,.16); }
+  .overlay { position: absolute; inset: 0; background: rgba(5,6,9,.96); z-index: 99; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 16px; text-align: center; }
   .overlay.active { display: flex; }
-  .glitch {
-    font-size: 2rem; font-weight: 900; color: var(--cyan);
-    text-shadow: 2px 0 var(--pink), -2px 0 var(--green);
-    animation: glitchAnim 0.3s infinite;
-  }
-  @keyframes glitchAnim {
-    0% { transform: translate(0); }
-    25% { transform: translate(-2px, 2px); }
-    50% { transform: translate(2px, -2px); }
-    75% { transform: translate(-2px, -2px); }
-    100% { transform: translate(2px, 2px); }
-  }
-  .modal-card {
-    background: var(--glass); border: 1px solid var(--cyan);
-    box-shadow: 0 0 25px rgba(0, 243, 255, 0.35); border-radius: 10px;
-    padding: 16px; width: 100%; max-width: 390px; max-height: 88dvh;
-    display: flex; flex-direction: column;
-  }
-  .modal-scroll {
-    overflow-y: auto; max-height: 56dvh; text-align: left;
-    font-size: 0.78rem; line-height: 1.5; color: #cbd5e1;
-    padding-right: 4px; margin-bottom: 12px;
-  }
-  .tab-bar {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 4px; margin-bottom: 10px;
-  }
-  .tab-btn {
-    background: rgba(0,0,0,0.6); border: 1px solid rgba(0,243,255,0.3);
-    color: #8892b0; padding: 6px 2px; font-size: 0.7rem;
-    border-radius: 4px; cursor: pointer; font-weight: bold;
-  }
-  .tab-btn.active {
-    border-color: var(--cyan); color: #fff; background: rgba(0,243,255,0.2);
-  }
-  .guide-item { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 6px 0; }
-  .report-list {
-    text-align: left; background: rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.12); border-radius: 6px;
-    padding: 10px; margin: 12px 0; font-size: 0.8rem;
-    line-height: 1.55; color: #e2e8f0;
-  }
-  .choice-grid {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    gap: 8px; margin-top: 10px;
-  }
+  .modal-card { width: 100%; max-width: 380px; max-height: 86dvh; display: flex; flex-direction: column; }
+  .scroll-box { overflow-y: auto; max-height: 54dvh; text-align: left; font-size: .78rem; line-height: 1.48; color: #cbd5e1; margin: 8px 0 12px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; }
+  .tab { background: rgba(0,0,0,.6); border: 1px solid rgba(0,243,255,.3); color: #8892b0; padding: 5px 2px; font-size: .7rem; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .tab.active { border-color: var(--cyan); color: #fff; background: rgba(0,243,255,.2); }
+  .report-box { text-align: left; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15); border-radius: 6px; padding: 10px; margin: 10px 0; font-size: .78rem; line-height: 1.5; }
+  .glitch { font-size: 2rem; font-weight: 900; color: var(--cyan); text-shadow: 2px 0 var(--pink), -2px 0 var(--green); }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="screen-start" class="screen active">
-    <div>
-      <div class="neon-title">NEON CIPHER</div>
-      <div class="sub-title">DEATHMATCH</div>
-    </div>
+  <div id="scr-start" class="screen active">
+    <div><div class="title">NEON CIPHER</div><div class="sub">DEATHMATCH</div></div>
     <div class="panel">
-      <div class="label"><span>1. GAME MODE</span><span>대전 방식</span></div>
-      <div class="row">
-        <div class="btn col selected" id="mode-ai">1P vs AI</div>
-        <div class="btn col" id="mode-pvp">2P PASS & PLAY</div>
-      </div>
-      <div class="label"><span>2. SECURITY LEVEL</span><span>비밀코드 자릿수</span></div>
-      <div class="row">
-        <div class="btn col" id="diff-3">EASY (3자리)</div>
-        <div class="btn col selected" id="diff-4">NORMAL (4자리)</div>
-        <div class="btn col" id="diff-5">HELL (5자리)</div>
-      </div>
-      <div class="label"><span id="setup-code-label">3. PLAYER 1 SECRET CODE</span><span>중복 없는 숫자</span></div>
-      <div class="code-display" id="setup-code-display"></div>
-      <div class="row">
-        <div class="btn col" id="btn-rand">랜덤 자동생성</div>
-        <div class="btn col" id="btn-clear">초기화</div>
-      </div>
-      <div class="keypad" id="setup-keypad"></div>
+      <div class="lbl"><span>1. GAME MODE</span><span>대전 방식</span></div>
+      <div class="row"><div class="btn col sel" id="m-ai">1P vs AI</div><div class="btn col" id="m-pvp">2P PASS & PLAY</div></div>
+      <div class="lbl"><span>2. SECURITY LEVEL</span><span>자릿수</span></div>
+      <div class="row"><div class="btn col" id="d-3">EASY(3)</div><div class="btn col sel" id="d-4">NORMAL(4)</div><div class="btn col" id="d-5">HELL(5)</div></div>
+      <div class="lbl"><span id="s-lbl">3. PLAYER 1 CODE</span><span>중복 없는 숫자</span></div>
+      <div class="slots" id="s-disp"></div>
+      <div class="row"><div class="btn col" id="b-rand">랜덤 생성</div><div class="btn col" id="b-clr">초기화</div></div>
+      <div class="keypad" id="s-kp"></div>
     </div>
-    <div class="row" style="margin-bottom:0;">
-      <button class="btn" id="btn-help-start" style="flex:0.95; padding:14px 6px;">? 상세 가이드</button>
-      <button class="btn btn-pink" id="btn-start-confirm" style="flex:2; padding:14px; font-size:0.95rem;">INITIALIZE // 시작</button>
+    <div class="row" style="margin:0;">
+      <button class="btn" id="b-help1" style="flex:.95;padding:12px 4px;">? 상세 가이드</button>
+      <button class="btn btn-pink" id="b-go" style="flex:2;padding:12px;">INITIALIZE // 시작</button>
     </div>
   </div>
-  <div id="screen-game" class="screen">
+  <div id="scr-game" class="screen">
     <div>
       <div class="top-bar">
-        <span id="turn-indicator" style="font-weight:bold; color:#fff;">P1 TURN</span>
-        <span id="my-class-badge" class="class-badge">NETRUNNER ⓘ</span>
-        <button id="btn-skill" class="skill-btn">SKILL</button>
-        <button id="btn-help-game" class="help-mini">?</button>
+        <span id="t-ind" style="font-weight:bold;color:#fff;">P1 TURN</span>
+        <span id="c-bdg" class="badge">CLASS ⓘ</span>
+        <button id="b-skl" class="badge" style="background:rgba(0,0,0,.8);">SKILL</button>
+        <button id="b-help2" class="btn" style="padding:3px 7px;font-size:.72rem;">?</button>
       </div>
-      <div class="enemy-info">
-        <span>내 코드: <b id="my-code-view" style="color:var(--cyan);">****</b></span>
-        <span>상대 유출: <span id="enemy-revealed" class="revealed-code">????</span></span>
+      <div class="info-bar">
+        <span>내 코드: <b id="my-code" style="color:var(--cyan);">****</b></span>
+        <span>상대 유출: <b id="op-code" style="color:var(--pink);letter-spacing:2px;">????</b></span>
       </div>
-      <div class="status-box" id="status-box">SYSTEM NORMAL // 상태 이상 없음</div>
-      <div class="step-guide" id="step-guide">STEP 1: 중앙 덱을 터치하여 액션 카드를 뽑으세요</div>
+      <div class="status-box" id="st-box">SYSTEM NORMAL // 상태 이상 없음</div>
+      <div class="guide-bar" id="gd-bar">STEP 1: 중앙 덱을 터치해 카드를 뽑으세요</div>
     </div>
-
-    <div class="center-stage">
-      <div id="card-deck" class="card-deck ready-pulse">
-        <div class="card-title" id="card-title">[ TAP TO DRAW ]</div>
-        <div class="card-desc" id="card-desc">터치하여 이번 턴 행동 결정</div>
+    <div class="stage">
+      <div id="deck" class="deck pulse">
+        <div id="c-tit" style="font-size:.9rem;font-weight:bold;color:#fff;margin-bottom:3px;">[ TAP TO DRAW ]</div>
+        <div id="c-dsc" style="font-size:.67rem;color:#cbd5e1;">터치하여 이번 턴 행동 결정</div>
       </div>
     </div>
-
-    <div class="bottom-controls locked" id="bottom-controls">
-      <div class="log-box" id="log-box"></div>
-      <div class="memo-wrap">
-        <div class="memo-hint"><span>추리 메모장 (제외→확정→해제)</span><span>S:위치일치 B:숫자포함</span></div>
-        <div class="memo-bar" id="memo-bar"></div>
-      </div>
-      <div class="input-preview" id="input-preview"></div>
-      <div class="keypad" id="game-keypad"></div>
-      <div class="action-row">
-        <button class="btn" id="btn-del">지우기<span class="btn-sub">DEL</span></button>
-        <button class="btn" id="btn-scan" disabled>코드 스캔<span class="btn-sub" id="scan-sub">대기중</span></button>
-        <button class="btn btn-pink" id="btn-hack" disabled>FINAL HACK<span class="btn-sub">정답 도전</span></button>
+    <div class="bottom locked" id="bot-ui">
+      <div class="logs" id="logs"></div>
+      <div class="lbl" style="font-size:.63rem;margin:0;"><span>메모장 (제외→확정→해제)</span><span>S:위치일치 B:숫자포함</span></div>
+      <div class="memo" id="memo"></div>
+      <div class="slots" id="g-disp" style="margin:4px 0;"></div>
+      <div class="keypad" id="g-kp"></div>
+      <div style="display:grid;grid-template-columns:.8fr 1.2fr 1.5fr;gap:6px;">
+        <button class="btn" id="b-del">DEL</button>
+        <button class="btn" id="b-scn" disabled>스캔 (<span id="scn-cnt">0</span>)</button>
+        <button class="btn btn-pink" id="b-hck" disabled>FINAL HACK</button>
       </div>
     </div>
   </div>
-  <div id="overlay-report" class="overlay">
-    <div class="modal-card" style="border-color: var(--yellow); box-shadow: 0 0 25px rgba(252,238,10,0.3);">
-      <div id="report-title" style="font-size:1.1rem; font-weight:bold; color:var(--yellow);">TURN REPORT</div>
-      <div id="report-list" class="report-list"></div>
-      <button class="btn btn-pink" id="btn-report-ok" style="width:100%; padding:12px; font-size:0.95rem;">OK // 다음으로 진행</button>
-    </div>
+  <div id="ov-rep" class="overlay"><div class="modal-card" style="border-color:var(--yellow);">
+    <div id="rep-tit" style="font-weight:bold;color:var(--yellow);">TURN REPORT</div>
+    <div id="rep-lst" class="report-box"></div>
+    <button class="btn btn-pink" id="b-rep-ok" style="width:100%;padding:12px;">OK // 다음으로 진행</button>
+  </div></div>
+  <div id="ov-bld" class="overlay">
+    <div style="color:var(--pink);font-size:1.3rem;font-weight:bold;margin-bottom:10px;">ACCESS LOCKED</div>
+    <div id="bld-msg" style="color:var(--cyan);font-size:.9rem;margin-bottom:20px;"></div>
+    <div class="btn" style="padding:10px 20px;">[ 터치하여 시작 ]</div>
   </div>
-
-  <div id="overlay-blind" class="overlay">
-    <div style="color:var(--pink); font-size:1.35rem; font-weight:bold; text-shadow:0 0 10px var(--pink); margin-bottom:12px;">ACCESS LOCKED</div>
-    <div id="blind-msg" style="color:var(--cyan); font-size:0.95rem; margin-bottom:24px; line-height:1.5;">다음 플레이어에게 단말기를 넘기십시오</div>
-    <div class="btn" style="padding:12px 24px;">[ 화면을 터치하여 시작 ]</div>
-  </div>
-
-  <div id="overlay-modal" class="overlay">
-    <div class="modal-card">
-      <div id="modal-title" style="font-size:1.05rem; font-weight:bold; color:var(--cyan); margin-bottom:8px;"></div>
-      <div id="modal-tabs"></div>
-      <div id="modal-desc" class="modal-scroll"></div>
-      <div id="modal-body"></div>
-    </div>
-  </div>
-
-  <div id="overlay-win" class="overlay">
-    <div id="win-title" class="glitch" style="margin-bottom:12px;">SYSTEM HACKED</div>
-    <div id="win-desc" style="color:#fff; font-size:0.95rem; margin-bottom:20px; line-height:1.5;"></div>
-    <button class="btn btn-pink" id="btn-reboot" style="padding:12px 28px;">REBOOT SYSTEM // 다시하기</button>
+  <div id="ov-mod" class="overlay"><div class="modal-card">
+    <div id="mod-tit" style="font-weight:bold;color:var(--cyan);"></div>
+    <div id="mod-tab"></div>
+    <div id="mod-dsc" class="scroll-box"></div>
+    <div id="mod-bod"></div>
+  </div></div>
+  <div id="ov-win" class="overlay">
+    <div id="win-tit" class="glitch" style="margin-bottom:10px;">SYSTEM HACKED</div>
+    <div id="win-dsc" style="margin-bottom:20px;font-size:.9rem;"></div>
+    <button class="btn btn-pink" id="b-rbt" style="padding:12px 24px;">REBOOT // 다시하기</button>
   </div>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const CLASSES = [
-    { id: 'netrunner', name: '넷러너', color: '#00F3FF', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 다음 턴 상대가 내 코드를 스캔할 때 S/B 결과에 ±1 거짓 오차를 섞어 보냅니다.' },
-    { id: 'auditor', name: '기업 감찰관', color: '#FCEE0A', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 상대 코드의 특정 자리 숫자가 5 이상인지 4 이하인지 정확히 확인합니다.' },
-    { id: 'broker', name: '데이터 브로커', color: '#BC13FE', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 액션 카드를 2장 드로우하여 원하는 1장을 선택해 실행합니다.' },
-    { id: 'ice', name: '아이스 프로토콜', color: '#00FF66', cd: 0, passive: true, desc: '패시브: 최종 해독(FINAL HACK) 실패 페널티를 1회 차단하고, 역으로 상대의 숫자 1자리를 강제 노출시킵니다.' },
-    { id: 'psycho', name: '사이버 사이코', color: '#FF0055', cd: 4, passive: false, desc: '액티브(쿨타임 4턴): 이번 턴 코드 스캔을 2회 추가 실행합니다. (단, 2회 모두 OUT이면 내 코드 숫자 1개 공개)' },
-    { id: 'ghost', name: '고스트', color: '#E0E0E0', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 상대방의 추리 로그 중 가장 최근 기록 1줄을 노이즈 처리하여 삭제합니다.' },
-    { id: 'techno', name: '테크노맨서', color: '#FF8800', cd: 99, passive: false, desc: '게임당 1회: 아직 공개되지 않은 내 비밀 코드의 숫자 1자리를 다른 중복되지 않는 새 숫자로 교체합니다.' },
-    { id: 'seer', name: '크롬 점술사', color: '#FF00FF', cd: 3, passive: false, desc: '액티브(쿨타임 3턴): 0~9 중 선택한 숫자 1개가 상대 비밀 코드에 포함되어 있는지 여부를 확인합니다.' }
+  const $ = id => document.getElementById(id);
+  const CLS = [
+    { id: 'net', name: '넷러너', col: '#00F3FF', cd: 3, desc: '액티브(3턴): 다음 상대 스캔 결과에 ±1 거짓 오차를 섞습니다.' },
+    { id: 'aud', name: '기업 감찰관', col: '#FCEE0A', cd: 3, desc: '액티브(3턴): 상대 코드의 특정 자리 숫자가 5 이상인지 4 이하인지 확인합니다.' },
+    { id: 'brk', name: '데이터 브로커', col: '#BC13FE', cd: 3, desc: '액티브(3턴): 액션 카드 2장 중 원하는 1장을 선택해 실행합니다.' },
+    { id: 'ice', name: '아이스 프로토콜', col: '#00FF66', cd: 0, pas: 1, desc: '패시브: 최종 해독 실패 페널티를 1회 막고 역으로 상대 숫자 1자리를 노출시킵니다.' },
+    { id: 'psy', name: '사이버 사이코', col: '#FF0055', cd: 4, desc: '액티브(4턴): 이번 턴 스캔 +2회 추가 (단, 2회 모두 OUT 시 내 숫자 1개 공개).' },
+    { id: 'gho', name: '고스트', col: '#E0E0E0', cd: 3, desc: '액티브(3턴): 상대의 가장 최근 추리 로그 1줄을 삭제합니다.' },
+    { id: 'tec', name: '테크노맨서', col: '#FF8800', cd: 99, desc: '게임당 1회: 내 미공개 숫자 1자리를 중복 없는 새 숫자로 교체합니다.' },
+    { id: 'ser', name: '크롬 점술사', col: '#FF00FF', cd: 3, desc: '액티브(3턴): 0~9 중 선택한 숫자 1개가 상대 코드에 있는지 확인합니다.' }
   ];
-
-  const CARDS = [
-    { id: 'scan', name: '정밀 스캔', type: 'info', desc: '기본 코드 스캔 1회 실행' },
-    { id: 'double', name: '더블 스캔', type: 'atk', desc: '이번 턴 코드 스캔 2회 실행' },
-    { id: 'parity', name: '패리티 체크', type: 'info', desc: '상대 코드 숫자들의 총합이 짝수/홀수인지 확인 + 스캔 1회' },
-    { id: 'highlow', name: '하이-로우 체크', type: 'info', desc: '상대 코드 총합이 기준값(3자리:13, 4자리:18, 5자리:22) 이상인지 확인 + 스캔 1회' },
-    { id: 'range', name: '범위 스캔', type: 'info', desc: '상대 코드에 포함된 숫자 1개의 짝수/홀수 여부 포착 + 스캔 1회' },
-    { id: 'mirror', name: '미러 스캔', type: 'atk', desc: '이번 첫 스캔 시 입력 숫자의 역순 배열도 동시에 자동 스캔' },
-    { id: 'overclock', name: '스킬 가속', type: 'info', desc: '내 직업 스킬 쿨타임 즉시 2턴 감소 + 스캔 1회' },
-    { id: 'noise', name: '데이터 노이즈', type: 'atk', desc: '다음 턴 상대의 첫 스캔 결과를 가짜 숫자로 교란 + 스캔 1회' },
-    { id: 'emp', name: 'EMP 쇼크', type: 'atk', desc: '다음 턴 상대방의 액티브 직업 스킬 사용을 1턴 봉인 + 스캔 1회' },
-    { id: 'bluff', name: '블러핑 위장', type: 'atk', desc: '내 미공개 자리 1곳에 가짜 숫자를 노출시켜 상대를 혼란시킴 + 스캔 1회' }
+  const CRD = [
+    { id: 'scn', name: '정밀 스캔', atk: 0, desc: '기본 코드 스캔 1회 실행' },
+    { id: 'dbl', name: '더블 스캔', atk: 1, desc: '이번 턴 코드 스캔 2회 실행' },
+    { id: 'par', name: '패리티 체크', atk: 0, desc: '상대 코드 총합의 짝수/홀수 확인 + 스캔 1회' },
+    { id: 'hilo', name: '하이-로우', atk: 0, desc: '상대 코드 총합이 기준값(13/18/22) 이상인지 확인 + 스캔 1회' },
+    { id: 'rng', name: '범위 스캔', atk: 0, desc: '상대 코드 내 숫자 1개의 짝수/홀수 여부 포착 + 스캔 1회' },
+    { id: 'mir', name: '미러 스캔', atk: 1, desc: '첫 스캔 시 입력 숫자의 역순 배열도 동시 자동 스캔' },
+    { id: 'ovc', name: '스킬 가속', atk: 0, desc: '내 직업 스킬 쿨타임 2턴 감소 + 스캔 1회' },
+    { id: 'noi', name: '데이터 노이즈', atk: 1, desc: '다음 턴 상대 첫 스캔 결과를 가짜 숫자로 교란 + 스캔 1회' },
+    { id: 'emp', name: 'EMP 쇼크', atk: 1, desc: '다음 턴 상대 액티브 스킬 1턴 봉인 + 스캔 1회' },
+    { id: 'blf', name: '블러핑 위장', atk: 1, desc: '내 미공개 자리 1곳에 가짜 숫자를 노출해 혼란 + 스캔 1회' }
   ];
+  const st = { mode: 'ai', len: 4, step: 1, sCode: [], turn: 1, ph: 'draw', scans: 0, mir: 0, psy: 0, outs: 0, inp: [], pl: {}, sum: [] };
+  const pool = () => Array.from({ length: 10 }, (_, i) => i);
+  const randCode = n => { const p = pool(), r = []; while (r.length < n) r.push(p.splice(Math.random() * p.length | 0, 1)[0]); return r; };
+  const perms = n => { const r = [], f = (a, m) => m.length === n ? r.push(m) : a.forEach((v, i) => f(a.filter((_, j) => j !== i), m.concat(v))); f(pool(), []); return r; };
 
-  const state = {
-    mode: 'ai', digits: 4, setupStep: 1, setupCode: [],
-    turn: 1, phase: 'draw', scansLeft: 0, mirrorActive: false,
-    psychoActive: false, psychoOuts: 0,
-    currentInput: [], players: {}, turnSummary: []
-  };
-  function getDigitPool() {
-    return Array.from({ length: 10 }, (_, i) => i);
+  function help(tab = 'turn') {
+    const tHtml = '<div class="tabs">' + [['turn','턴 진행'],['log','로그 해독'],['crd','카드 10종'],['cls','직업 8종']].map(([k, v]) =>
+      `<button class="tab ${tab === k ? 'active' : ''}" data-t="${k}">${v}</button>`).join('') + '</div>';
+    const body = {
+      turn: '<p><b style="color:var(--cyan)">[목표]</b> 상대의 중복 없는 비밀 숫자를 먼저 해독해 <b>FINAL HACK</b>으로 맞히면 승리!</p><br><p><b style="color:var(--yellow)">1단계:</b> 중앙 카드를 터치해 뽑습니다.</p><p><b style="color:var(--green)">2단계:</b> 숫자 입력 후 <b>스캔</b>으로 힌트를 얻습니다.</p><p><b style="color:var(--pink)">3단계:</b> 확신할 때 <b>FINAL HACK</b>! (실패 시 내 숫자 1개 공개)</p>',
+      log: '<p><b style="color:var(--green)">S(스트라이크):</b> 숫자와 위치 모두 일치</p><p><b style="color:var(--yellow)">B(볼):</b> 숫자는 맞지만 위치가 다름</p><p><b style="color:var(--pink)">OUT:</b> 일치하는 숫자 없음</p><br><p style="color:#ff4d88"><b>⚠ 빨간 경고줄:</b> 상대의 노이즈(가짜 결과)나 넷러너(±1 오차) 해킹에 감염된 결과입니다.</p>',
+      crd: CRD.map(c => `<div style="padding:4px 0;border-bottom:1px solid #222;"><b style="color:${c.atk ? 'var(--pink)' : 'var(--cyan)'}">[${c.name}]</b> ${c.desc}</div>`).join(''),
+      cls: CLS.map(c => `<div style="padding:4px 0;border-bottom:1px solid #222;"><b style="color:${c.col}">[${c.name}]</b> ${c.desc}</div>`).join('')
+    }[tab];
+    modal('SYSTEM MANUAL // 가이드', body, ['닫기'], () => {}, tHtml);
+    document.querySelectorAll('#mod-tab .tab').forEach(b => b.onclick = () => help(b.dataset.t));
   }
 
-  function generateRandomCode(len) {
-    const pool = getDigitPool();
-    const res = [];
-    for (let i = 0; i < len; i++) {
-      const idx = Math.floor(Math.random() * pool.length);
-      res.push(pool[idx]);
-      pool.splice(idx, 1);
-    }
-    return res;
+  function renderSetup() {
+    $('s-disp').innerHTML = Array.from({ length: st.len }, (_, i) => `<div class="slot">${st.sCode[i] ?? '_'}</div>`).join('');
+    document.querySelectorAll('#s-kp .key-btn').forEach(b => b.classList.toggle('used', st.sCode.includes(+b.textContent)));
+    $('b-go').disabled = st.sCode.length !== st.len;
   }
-
-  function generateAllPermutations(len) {
-    const results = [];
-    function permute(arr, m) {
-      if (m.length === len) { results.push(m); return; }
-      for (let i = 0; i < arr.length; i++) {
-        const curr = arr.slice();
-        const next = curr.splice(i, 1);
-        permute(curr, m.concat(next));
-      }
-    }
-    permute(getDigitPool(), []);
-    return results;
-  }
-  function showHelpModal(initialTab) {
-    const tab = initialTab || 'turn';
-    const tabsHtml =
-      '<div class="tab-bar">' +
-      '<button class="tab-btn ' + (tab === 'turn' ? 'active' : '') + '" data-tab="turn">턴 진행</button>' +
-      '<button class="tab-btn ' + (tab === 'log' ? 'active' : '') + '" data-tab="log">로그 해독</button>' +
-      '<button class="tab-btn ' + (tab === 'cards' ? 'active' : '') + '" data-tab="cards">카드 10종</button>' +
-      '<button class="tab-btn ' + (tab === 'classes' ? 'active' : '') + '" data-tab="classes">직업 8종</button>' +
-      '</div>';
-
-    let contentHtml = '';
-    if (tab === 'turn') {
-      contentHtml =
-        '<div class="guide-item"><b style="color:var(--cyan);">[ 승리 목표 ]</b><br>상대의 중복 없는 비밀 코드를 먼저 추리해 <b>[FINAL HACK]</b>으로 맞히면 승리합니다.</div>' +
-        '<div class="guide-item"><b style="color:var(--yellow);">[ 1단계: 카드 드로우 ]</b><br>턴이 시작되면 중앙 덱을 터치해 액션 카드를 1장 뽑습니다. (카드를 뽑아야 아래 키패드가 열립니다)</div>' +
-        '<div class="guide-item"><b style="color:var(--green);">[ 2단계: 코드 스캔 ]</b><br>숫자를 입력하고 <b>[코드 스캔]</b>을 누르면 힌트(S/B)를 얻습니다. 직업 스킬은 턴 중 언제든 사용 가능합니다.</div>' +
-        '<div class="guide-item"><b style="color:var(--pink);">[ 3단계: 최종 해독 (하이리스크) ]</b><br>정답을 확신할 때 <b>[FINAL HACK]</b>을 누릅니다. 틀리면 내 비밀 숫자 1자리가 상대에게 영구 공개됩니다!</div>';
-    } else if (tab === 'log') {
-      contentHtml =
-        '<div class="guide-item"><b style="color:var(--green);">S (스트라이크)</b>: 숫자와 자릿수(위치)가 모두 정확히 일치합니다.</div>' +
-        '<div class="guide-item"><b style="color:var(--yellow);">B (볼)</b>: 상대 코드에 포함된 숫자지만, 자릿수(위치)가 다릅니다.</div>' +
-        '<div class="guide-item"><b style="color:var(--pink);">OUT (아웃)</b>: 입력한 숫자가 상대 코드에 단 하나도 없습니다.</div>' +
-        '<div class="guide-item"><b style="color:#ff4d88;">⚠ 빨간 경고줄 (방해 공작)</b><br>• <b>NOISE!</b>: 상대의 데이터 노이즈 카드에 의해 완전히 무작위 가짜 결과가 출력된 상태입니다.<br>• <b>GLITCH?</b>: 상대 넷러너의 해킹으로 S 또는 B 수치에 ±1 거짓 오차가 섞인 상태입니다.</div>';
-    } else if (tab === 'cards') {
-      contentHtml = CARDS.map(c =>
-        '<div class="guide-item"><b style="color:' + (c.type === 'atk' ? 'var(--pink)' : 'var(--cyan)') + ';">[' + c.name + ']</b><br>' + c.desc + '</div>'
-      ).join('');
-    } else if (tab === 'classes') {
-      contentHtml = CLASSES.map(c =>
-        '<div class="guide-item"><b style="color:' + c.color + ';">[' + c.name + ']</b><br>' + c.desc + '</div>'
-      ).join('');
-    }
-
-    openModal('SYSTEM MANUAL // 상세 가이드', contentHtml, ['닫기 (OK)'], function() {}, tabsHtml);
-    document.querySelectorAll('#modal-tabs .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => showHelpModal(btn.getAttribute('data-tab')));
+  function makePad(elId, arrFn, renFn) {
+    $(elId).innerHTML = '';
+    pool().forEach(i => {
+      const b = document.createElement('div'); b.className = 'key-btn'; b.textContent = i;
+      b.onclick = () => { const a = arrFn(); if (a.length < st.len && !a.includes(i)) { a.push(i); renFn(); } };
+      $(elId).appendChild(b);
     });
   }
-
-  function selectMode(m) {
-    state.mode = m;
-    document.getElementById('mode-ai').classList.toggle('selected', m === 'ai');
-    document.getElementById('mode-pvp').classList.toggle('selected', m === 'pvp');
-  }
-
-  function selectDiff(d) {
-    state.digits = d;
-    [3, 4, 5].forEach(n => document.getElementById('diff-' + n).classList.toggle('selected', n === d));
-    randomizeSetupCode();
-  }
-
-  function randomizeSetupCode() {
-    state.setupCode = generateRandomCode(state.digits);
-    renderSetupDisplay();
-  }
-
-  function clearSetupCode() {
-    state.setupCode = [];
-    renderSetupDisplay();
-  }
-
-  function renderSetupDisplay() {
-    const disp = document.getElementById('setup-code-display');
-    disp.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-      const box = document.createElement('div');
-      box.className = 'digit-box';
-      box.textContent = state.setupCode[i] !== undefined ? state.setupCode[i] : '_';
-      disp.appendChild(box);
-    }
-    document.querySelectorAll('#setup-keypad .key-btn').forEach(btn => {
-      const num = parseInt(btn.textContent, 10);
-      btn.classList.toggle('used', state.setupCode.includes(num));
+  const mkPlayer = (code, ai) => ({ code, ai, cls: CLS[Math.random() * CLS.length | 0], cd: 0, once: 0, ice: 0, rev: Array(st.len).fill(0), bPos: -1, bVal: null, logs: [], memo: Array(10).fill(0), noi: 0, net: 0, emp: 0, cand: ai ? perms(st.len) : [] });
+  function start() {
+    $('scr-start').classList.remove('active'); $('scr-game').classList.add('active');
+    makePad('g-kp', () => st.inp, renderGameInp);
+    st.turn = 1; const p1 = st.pl[1];
+    modal('배정 직업 확인', `당신의 직업: <b style="color:${p1.cls.col}">[${p1.cls.name}]</b><br><br>${p1.cls.desc}`, ['접속 개시'], () => {
+      if (st.mode === 'pvp') blind('PLAYER 1 턴 시작. 단말기를 확인하세요.');
+      turnInit();
     });
-    document.getElementById('btn-start-confirm').disabled = state.setupCode.length !== state.digits;
   }
-  function renderSetupKeypad() {
-    const kp = document.getElementById('setup-keypad');
-    kp.innerHTML = '';
-    for (let i = 0; i <= 9; i++) {
-      const btn = document.createElement('div');
-      btn.className = 'key-btn';
-      btn.textContent = i;
-      btn.addEventListener('click', () => {
-        if (state.setupCode.length < state.digits && !state.setupCode.includes(i)) {
-          state.setupCode.push(i);
-          renderSetupDisplay();
-        }
-      });
-      kp.appendChild(btn);
-    }
-  }
-
-  function createPlayerObj(code, isAI) {
-    const cls = CLASSES[Math.floor(Math.random() * CLASSES.length)];
-    return {
-      code: code, isAI: isAI, cls: cls, cd: 0, usedOnce: false, iceUsed: false,
-      revealed: Array(state.digits).fill(false),
-      bluffPos: -1, bluffVal: null,
-      logs: [], memo: Array(10).fill(0),
-      debuffNoise: false, debuffNetrunner: false, debuffEmp: false,
-      aiCandidates: isAI ? generateAllPermutations(state.digits) : []
-    };
-  }
-  function confirmSetup() {
-    if (state.setupCode.length !== state.digits) return;
-    if (state.mode === 'ai') {
-      state.players[1] = createPlayerObj(state.setupCode.slice(), false);
-      state.players[2] = createPlayerObj(generateRandomCode(state.digits), true);
-      startGame();
-    } else {
-      if (state.setupStep === 1) {
-        state.players[1] = createPlayerObj(state.setupCode.slice(), false);
-        state.setupStep = 2;
-        document.getElementById('setup-code-label').textContent = '3. PLAYER 2 SECRET CODE';
-        document.getElementById('btn-start-confirm').textContent = 'START DEATHMATCH // 대전 시작';
-        randomizeSetupCode();
-        showBlind('PLAYER 2에게 단말기를 넘겨 비밀 코드를 설정하십시오.');
-      } else {
-        state.players[2] = createPlayerObj(state.setupCode.slice(), false);
-        startGame();
-      }
-    }
-  }
-
-  function startGame() {
-    document.getElementById('screen-start').classList.remove('active');
-    document.getElementById('screen-game').classList.add('active');
-    renderGameKeypad();
-    state.turn = 1;
-    const p1 = state.players[1];
-    openModal(
-      'LINK ESTABLISHED // 배정 직업 확인',
-      '당신의 직업은 <b style="color:' + p1.cls.color + ';">[' + p1.cls.name + ']</b> 입니다.<br><br>' + p1.cls.desc,
-      ['접속 개시 (OK)'],
-      function() {
-        if (state.mode === 'pvp') {
-          showBlind('PLAYER 1 턴 시작. 단말기를 확인하십시오.');
-        }
-        setupTurn();
-      }
-    );
-  }
-  function setupTurn() {
-    const p = state.players[state.turn];
-    const opp = state.players[state.turn === 1 ? 2 : 1];
+  function turnInit() {
+    const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
     if (p.cd > 0) p.cd--;
-    p.bluffPos = -1;
-    p.bluffVal = null;
-
-    state.phase = 'draw';
-    state.scansLeft = 0;
-    state.mirrorActive = false;
-    state.psychoActive = false;
-    state.psychoOuts = 0;
-    state.currentInput = [];
-    state.turnSummary = [];
-
-    document.getElementById('turn-indicator').textContent = p.isAI ? 'AI TURN' : 'P' + state.turn + ' TURN';
-    const badge = document.getElementById('my-class-badge');
-    badge.textContent = p.cls.name + ' ⓘ';
-    badge.style.color = p.cls.color;
-
-    const sBtn = document.getElementById('btn-skill');
-    sBtn.style.color = p.cls.color;
-    if (p.debuffEmp) {
-      sBtn.textContent = 'EMP 봉인됨';
-      sBtn.disabled = true;
-    } else if (p.cls.passive) {
-      sBtn.textContent = p.iceUsed ? 'ICE [사용됨]' : 'ICE [패시브]';
-      sBtn.disabled = true;
-    } else if (p.cls.id === 'techno') {
-      sBtn.textContent = p.usedOnce ? 'SKILL [사용됨]' : 'SKILL [1회]';
-      sBtn.disabled = p.usedOnce || p.isAI;
-    } else {
-      sBtn.textContent = p.cd > 0 ? '쿨타임 (' + p.cd + ')' : 'SKILL 발동';
-      sBtn.disabled = p.cd > 0 || p.isAI;
-    }
-    document.getElementById('my-code-view').textContent = p.code.map((d, i) => p.revealed[i] ? '[' + d + ']' : d).join('');
-    document.getElementById('enemy-revealed').textContent = opp.code.map((d, i) => {
-      if (opp.bluffPos === i) return opp.bluffVal;
-      return opp.revealed[i] ? d : '?';
-    }).join('');
-
-    updateStatusBox();
-
-    const deck = document.getElementById('card-deck');
-    deck.className = p.isAI ? 'card-deck' : 'card-deck ready-pulse';
-    document.getElementById('card-title').textContent = '[ TAP TO DRAW ]';
-    document.getElementById('card-desc').textContent = '터치하여 이번 턴 행동 결정';
-
-    updateStepGuide();
-    renderLogs();
-    renderMemo();
-    renderInputPreview();
-    updateActionButtons();
-
-    if (p.isAI) {
-      setTimeout(runAITurn, 600);
-    }
+    p.bPos = -1; p.bVal = null;
+    Object.assign(st, { ph: 'draw', scans: 0, mir: 0, psy: 0, outs: 0, inp: [], sum: [] });
+    $('t-ind').textContent = p.ai ? 'AI TURN' : `P${st.turn} TURN`;
+    $('c-bdg').textContent = `${p.cls.name} ⓘ`; $('c-bdg').style.color = p.cls.col;
+    const sb = $('b-skl'); sb.style.color = p.cls.col;
+    if (p.emp) { sb.textContent = 'EMP 봉인'; sb.disabled = true; }
+    else if (p.cls.pas) { sb.textContent = p.ice ? 'ICE[소진]' : 'ICE[패시브]'; sb.disabled = true; }
+    else if (p.cls.id === 'tec') { sb.textContent = p.once ? 'SKILL[소진]' : 'SKILL[1회]'; sb.disabled = p.once || p.ai; }
+    else { sb.textContent = p.cd > 0 ? `쿨(${p.cd})` : 'SKILL'; sb.disabled = p.cd > 0 || p.ai; }
+    $('my-code').textContent = p.code.map((d, i) => p.rev[i] ? `[${d}]` : d).join('');
+    $('op-code').textContent = op.code.map((d, i) => op.bPos === i ? op.bVal : (op.rev[i] ? d : '?')).join('');
+    updStatus();
+    $('deck').className = p.ai ? 'deck' : 'deck pulse';
+    $('c-tit').textContent = '[ TAP TO DRAW ]'; $('c-dsc').textContent = '터치하여 이번 턴 행동 결정';
+    updGuide(); renderLogs(); renderMemo(); renderGameInp();
+    if (p.ai) setTimeout(aiPlay, 500);
   }
-
-  function updateStatusBox() {
-    const p = state.players[state.turn];
-    const box = document.getElementById('status-box');
-    const warns = [];
-    if (p.debuffNoise) warns.push('노이즈 교란(다음 스캔 가짜 결과)');
-    if (p.debuffNetrunner) warns.push('넷러너 해킹(스캔 ±1 오차)');
-    if (p.debuffEmp) warns.push('EMP 쇼크(이번 턴 스킬 봉인)');
-    if (warns.length > 0) {
-      box.className = 'status-box danger';
-      box.textContent = '🚨 경고: ' + warns.join(' / ');
-    } else {
-      box.className = 'status-box';
-      box.textContent = 'SYSTEM NORMAL // 상태 이상 없음';
-    }
+  function updStatus() {
+    const p = st.pl[st.turn], box = $('st-box'), w = [];
+    if (p.noi) w.push('노이즈 교란(가짜 결과)'); if (p.net) w.push('넷러너 해킹(±1 오차)'); if (p.emp) w.push('EMP(스킬 봉인)');
+    box.className = w.length ? 'status-box danger' : 'status-box';
+    box.textContent = w.length ? `🚨 경고: ${w.join(' / ')}` : 'SYSTEM NORMAL // 상태 이상 없음';
   }
-  function updateStepGuide() {
-    const p = state.players[state.turn];
-    const guide = document.getElementById('step-guide');
-    const bottom = document.getElementById('bottom-controls');
-    if (p.isAI) {
-      guide.textContent = 'AI가 연산을 수행하고 있습니다...';
-      guide.style.color = 'var(--pink)';
-      bottom.classList.add('locked');
-    } else if (state.phase === 'draw') {
-      guide.textContent = 'STEP 1: 중앙 덱을 터치하여 액션 카드를 뽑으세요';
-      guide.style.color = 'var(--yellow)';
-      bottom.classList.add('locked');
-    } else {
-      guide.textContent = 'STEP 2: 숫자 입력 후 스캔(남은 횟수: ' + state.scansLeft + ') 또는 최종 해독';
-      guide.style.color = 'var(--cyan)';
-      bottom.classList.remove('locked');
-    }
+  function updGuide() {
+    const p = st.pl[st.turn], g = $('gd-bar'), b = $('bot-ui');
+    if (p.ai) { g.textContent = 'AI 연산 중...'; b.classList.add('locked'); }
+    else if (st.ph === 'draw') { g.textContent = 'STEP 1: 중앙 덱을 터치해 카드를 뽑으세요'; b.classList.add('locked'); }
+    else { g.textContent = `STEP 2: 숫자 입력 후 스캔(${st.scans}회) 또는 최종 해독`; b.classList.remove('locked'); }
   }
-
-  function showClassInfo() {
-    const p = state.players[state.turn];
-    openModal(p.cls.name + ' (' + p.cls.id.toUpperCase() + ')', p.cls.desc, ['확인 (OK)'], function() {});
-  }
-
-  function addLog(playerIdx, html) {
-    state.players[playerIdx].logs.unshift(html);
-    if (state.turn === playerIdx) renderLogs();
-  }
-
-  function renderLogs() {
-    const box = document.getElementById('log-box');
-    box.innerHTML = state.players[state.turn].logs.map(l => '<div class="log-entry">' + l + '</div>').join('');
-  }
+  const log = (idx, h) => { st.pl[idx].logs.unshift(h); if (st.turn === idx) renderLogs(); };
+  const renderLogs = () => $('logs').innerHTML = st.pl[st.turn].logs.map(l => `<div class="log-item">${l}</div>`).join('');
   function renderMemo() {
-    const p = state.players[state.turn];
-    const bar = document.getElementById('memo-bar');
-    bar.innerHTML = '';
-    for (let i = 0; i <= 9; i++) {
-      const div = document.createElement('div');
-      div.className = 'memo-num' + (p.memo[i] === 1 ? ' excluded' : p.memo[i] === 2 ? ' confirmed' : '');
-      div.textContent = i;
-      div.addEventListener('click', () => {
-        if (p.isAI) return;
-        p.memo[i] = (p.memo[i] + 1) % 3;
-        renderMemo();
-      });
-      bar.appendChild(div);
-    }
+    const p = st.pl[st.turn];
+    $('memo').innerHTML = pool().map(i => `<div class="m-num ${p.memo[i]===1?'ex':p.memo[i]===2?'ok':''}" data-i="${i}">${i}</div>`).join('');
+    document.querySelectorAll('#memo .m-num').forEach(d => d.onclick = () => { if (!p.ai) { p.memo[+d.dataset.i] = (p.memo[+d.dataset.i] + 1) % 3; renderMemo(); } });
   }
-
-  function renderGameKeypad() {
-    const kp = document.getElementById('game-keypad');
-    kp.innerHTML = '';
-    for (let i = 0; i <= 9; i++) {
-      const btn = document.createElement('div');
-      btn.className = 'key-btn';
-      btn.textContent = i;
-      btn.addEventListener('click', () => {
-        if (state.players[state.turn].isAI) return;
-        if (state.currentInput.length < state.digits && !state.currentInput.includes(i)) {
-          state.currentInput.push(i);
-          renderInputPreview();
-          updateActionButtons();
+  function renderGameInp() {
+    $('g-disp').innerHTML = Array.from({ length: st.len }, (_, i) => `<div class="slot">${st.inp[i] ?? ''}</div>`).join('');
+    document.querySelectorAll('#g-kp .key-btn').forEach(b => b.classList.toggle('used', st.inp.includes(+b.textContent)));
+    const p = st.pl[st.turn], full = st.inp.length === st.len;
+    $('scn-cnt').textContent = st.scans;
+    $('b-scn').disabled = !(!p.ai && full && st.scans > 0);
+    $('b-hck').disabled = p.ai || !full;
+  }
+  function drawCard(forced) {
+    const p = st.pl[st.turn];
+    if (st.ph !== 'draw' || (p.ai && !forced)) return;
+    const c = forced || CRD[Math.random() * CRD.length | 0];
+    const op = st.pl[st.turn === 1 ? 2 : 1];
+    st.ph = 'act';
+    $('deck').className = `deck flip ${c.atk ? 'atk' : ''}`;
+    $('c-tit').textContent = c.name; $('c-dsc').textContent = c.desc;
+    st.sum.push(`• 드로우: <b style="color:var(--cyan)">[${c.name}]</b>`);
+    if (c.id === 'dbl') st.scans += 2;
+    else {
+      st.scans += 1;
+      if (c.id === 'par') {
+        const even = op.code.reduce((a, b) => a + b, 0) % 2 === 0, r = even ? '짝수(EVEN)' : '홀수(ODD)';
+        log(st.turn, `<span style="color:var(--cyan)">[패리티]</span> 상대 총합: <b>${r}</b>`); st.sum.push(`• 패리티: 상대 총합 <b>${r}</b>`);
+        if (p.ai) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) % 2 === 0) === even);
+      } else if (c.id === 'hilo') {
+        const lim = st.len === 3 ? 13 : st.len === 4 ? 18 : 22, hi = op.code.reduce((a, b) => a + b, 0) >= lim, r = hi ? `${lim} 이상` : `${lim} 미만`;
+        log(st.turn, `<span style="color:var(--cyan)">[하이-로우]</span> 상대 총합: <b>${r}</b>`); st.sum.push(`• 하이-로우: 상대 총합 <b>${r}</b>`);
+        if (p.ai) p.cand = p.cand.filter(x => (x.reduce((a, b) => a + b, 0) >= lim) === hi);
+      } else if (c.id === 'rng') {
+        const ev = op.code[Math.random() * st.len | 0] % 2 === 0, r = ev ? '짝수' : '홀수';
+        log(st.turn, `<span style="color:var(--cyan)">[범위 스캔]</span> 상대 코드 내 <b>${r}</b> 존재 확인`); st.sum.push(`• 범위 스캔: 상대 코드 내 <b>${r}</b> 포함`);
+      } else if (c.id === 'mir') st.mir = 1;
+      else if (c.id === 'ovc') { p.cd = Math.max(0, p.cd - 2); log(st.turn, `<span style="color:var(--cyan)">[스킬 가속]</span> 쿨타임 2턴 감소`); st.sum.push(`• 스킬 가속: 쿨타임 2턴 감소`); }
+      else if (c.id === 'noi') { op.noi = 1; log(st.turn, `<span style="color:var(--cyan)">[노이즈]</span> 다음 턴 상대 스캔 교란`); st.sum.push(`• 데이터 노이즈: 다음 턴 상대 스캔 교란`); }
+      else if (c.id === 'emp') { op.emp = 1; log(st.turn, `<span style="color:var(--cyan)">[EMP 쇼크]</span> 다음 턴 상대 스킬 봉인`); st.sum.push(`• EMP 쇼크: 다음 턴 상대 스킬 봉인`); }
+      else if (c.id === 'blf') {
+        const un = p.rev.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+        if (un.length) {
+          const pos = un[Math.random() * un.length | 0], fk = pool().filter(n => n !== p.code[pos]);
+          p.bPos = pos; p.bVal = fk[Math.random() * fk.length | 0];
+          log(st.turn, `<span style="color:var(--cyan)">[블러핑]</span> ${pos + 1}번째 자리에 가짜 숫자 [${p.bVal}] 위장`); st.sum.push(`• 블러핑: 내 ${pos + 1}번째 자리 가짜 숫자 위장`);
         }
-      });
-      kp.appendChild(btn);
-    }
-  }
-  function backspaceInput() {
-    if (state.players[state.turn].isAI) return;
-    state.currentInput.pop();
-    renderInputPreview();
-    updateActionButtons();
-  }
-
-  function renderInputPreview() {
-    const prev = document.getElementById('input-preview');
-    prev.innerHTML = '';
-    for (let i = 0; i < state.digits; i++) {
-      const slot = document.createElement('div');
-      slot.className = 'preview-slot';
-      slot.textContent = state.currentInput[i] !== undefined ? state.currentInput[i] : '';
-      prev.appendChild(slot);
-    }
-    document.querySelectorAll('#game-keypad .key-btn').forEach(btn => {
-      const num = parseInt(btn.textContent, 10);
-      btn.classList.toggle('used', state.currentInput.includes(num));
-    });
-  }
-
-  function updateActionButtons() {
-    const p = state.players[state.turn];
-    const full = state.currentInput.length === state.digits;
-    const canScan = !p.isAI && full && state.scansLeft > 0;
-    document.getElementById('btn-scan').disabled = !canScan;
-    document.getElementById('scan-sub').textContent = state.scansLeft > 0 ? state.scansLeft + '회 가능' : '카드를 뽑으세요';
-    document.getElementById('btn-hack').disabled = p.isAI || !full;
-  }
-
-  function drawActionCard(forcedCard) {
-    const p = state.players[state.turn];
-    if (state.phase !== 'draw' || (p.isAI && !forcedCard)) return;
-    const card = forcedCard || CARDS[Math.floor(Math.random() * CARDS.length)];
-    applyActionCard(card);
-  }
-  function applyActionCard(card) {
-    const p = state.players[state.turn];
-    const oppIdx = state.turn === 1 ? 2 : 1;
-    const opp = state.players[oppIdx];
-    state.phase = 'action';
-
-    const deck = document.getElementById('card-deck');
-    deck.classList.remove('ready-pulse');
-    deck.classList.add('flipped');
-    if (card.type === 'atk') deck.classList.add('atk');
-    document.getElementById('card-title').textContent = card.name;
-    document.getElementById('card-desc').textContent = card.desc;
-    state.turnSummary.push('• 드로우 카드: <b style="color:var(--cyan);">[' + card.name + ']</b>');
-
-    if (card.id === 'scan') {
-      state.scansLeft += 1;
-    } else if (card.id === 'double') {
-      state.scansLeft += 2;
-    } else if (card.id === 'parity') {
-      const sum = opp.code.reduce((a, b) => a + b, 0);
-      const res = sum % 2 === 0 ? '짝수(EVEN)' : '홀수(ODD)';
-      addLog(state.turn, '<span class="res-sys">[패리티]</span> 상대 총합: <b>' + res + '</b>');
-      state.turnSummary.push('• 패리티 체크: 상대 총합 <b>' + res + '</b>');
-      if (p.isAI) p.aiCandidates = p.aiCandidates.filter(c => c.reduce((a, b) => a + b, 0) % 2 === sum % 2);
-      state.scansLeft += 1;
-    } else if (card.id === 'highlow') {
-      const limit = state.digits === 3 ? 13 : (state.digits === 4 ? 18 : 22);
-      const sum = opp.code.reduce((a, b) => a + b, 0);
-      const isHigh = sum >= limit;
-      const res = isHigh ? limit + ' 이상 (HIGH)' : limit + ' 미만 (LOW)';
-      addLog(state.turn, '<span class="res-sys">[하이-로우]</span> 상대 총합: <b>' + res + '</b>');
-      state.turnSummary.push('• 하이-로우: 상대 총합 <b>' + res + '</b>');
-      if (p.isAI) p.aiCandidates = p.aiCandidates.filter(c => (c.reduce((a, b) => a + b, 0) >= limit) === isHigh);
-      state.scansLeft += 1;
-    } else if (card.id === 'range') {
-      const pick = opp.code[Math.floor(Math.random() * opp.code.length)];
-      const isEven = pick % 2 === 0;
-      addLog(state.turn, '<span class="res-sys">[범위 스캔]</span> 상대 코드에 <b>' + (isEven ? '짝수' : '홀수') + '</b> 숫자 포함 확인');
-      state.turnSummary.push('• 범위 스캔: 상대 코드 내 <b>' + (isEven ? '짝수' : '홀수') + '</b> 존재 확인');
-      state.scansLeft += 1;
-    } else if (card.id === 'mirror') {
-      state.mirrorActive = true;
-      state.scansLeft += 1;
-    } else if (card.id === 'overclock') {
-      if (p.cd > 0) p.cd = Math.max(0, p.cd - 2);
-      addLog(state.turn, '<span class="res-sys">[스킬 가속]</span> 직업 쿨타임 2턴 감소');
-      state.turnSummary.push('• 스킬 가속: 쿨타임 2턴 감소');
-      state.scansLeft += 1;
-    } else if (card.id === 'noise') {
-      opp.debuffNoise = true;
-      addLog(state.turn, '<span class="res-sys">[노이즈]</span> 다음 턴 상대 스캔을 교란합니다.');
-      state.turnSummary.push('• 데이터 노이즈: 다음 턴 상대 스캔 교란');
-      state.scansLeft += 1;
-    } else if (card.id === 'emp') {
-      opp.debuffEmp = true;
-      addLog(state.turn, '<span class="res-sys">[EMP 쇼크]</span> 다음 턴 상대 스킬을 봉인합니다.');
-      state.turnSummary.push('• EMP 쇼크: 다음 턴 상대 직업 스킬 봉인');
-      state.scansLeft += 1;
-    } else if (card.id === 'bluff') {
-      const unrev = p.revealed.map((v, i) => v ? -1 : i).filter(i => i !== -1);
-      if (unrev.length > 0) {
-        const pos = unrev[Math.floor(Math.random() * unrev.length)];
-        const fakePool = getDigitPool().filter(n => n !== p.code[pos]);
-        p.bluffPos = pos;
-        p.bluffVal = fakePool[Math.floor(Math.random() * fakePool.length)];
-        addLog(state.turn, '<span class="res-sys">[블러핑]</span> ' + (pos + 1) + '번째 자리에 가짜 숫자 [' + p.bluffVal + '] 위장');
-        state.turnSummary.push('• 블러핑: 내 ' + (pos + 1) + '번째 자리에 가짜 숫자 위장');
       }
-      state.scansLeft += 1;
     }
-    updateStepGuide();
-    updateActionButtons();
+    updGuide(); renderGameInp();
   }
-  function evaluateGuess(secret, guess) {
-    let s = 0, b = 0;
-    for (let i = 0; i < secret.length; i++) {
-      if (guess[i] === secret[i]) s++;
-      else if (secret.includes(guess[i])) b++;
-    }
-    return { s: s, b: b };
-  }
+  const evalSB = (sec, g) => { let s = 0, b = 0; sec.forEach((v, i) => g[i] === v ? s++ : sec.includes(g[i]) && b++); return { s, b }; };
 
-  function executeSingleScan(guess, isMirror) {
-    const p = state.players[state.turn];
-    const opp = state.players[state.turn === 1 ? 2 : 1];
-    const res = evaluateGuess(opp.code, guess);
-    let s = res.s, b = res.b;
-    let warnHtml = '';
+  function runOneScan(g, isMir) {
+    const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
+    let { s, b } = evalSB(op.code, g), w = '';
+    if (!isMir && p.noi) {
+      p.noi = 0; s = Math.random() * (st.len + 1) | 0; b = Math.random() * (st.len - s + 1) | 0;
+      w = '<span class="warn">⚠ 데이터 노이즈 교란됨: 가짜 결과입니다!</span>'; updStatus();
+    } else if (!isMir && p.net) {
+      p.net = 0; const d = Math.random() < .5 ? 1 : -1;
+      Math.random() < .5 ? s = Math.max(0, Math.min(st.len, s + d)) : b = Math.max(0, Math.min(st.len, b + d));
+      w = '<span class="warn">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>'; updStatus();
+    } else if (p.ai) p.cand = p.cand.filter(c => { const r = evalSB(c, g); return r.s === s && r.b === b; });
 
-    if (!isMirror && p.debuffNoise) {
-      p.debuffNoise = false;
-      s = Math.floor(Math.random() * (state.digits + 1));
-      b = Math.floor(Math.random() * (state.digits - s + 1));
-      warnHtml = '<span class="warn-line">⚠ 데이터 노이즈 교란됨: 가짜 결과입니다!</span>';
-      updateStatusBox();
-    } else if (!isMirror && p.debuffNetrunner) {
-      p.debuffNetrunner = false;
-      const shift = Math.random() < 0.5 ? 1 : -1;
-      if (Math.random() < 0.5) s = Math.max(0, Math.min(state.digits, s + shift));
-      else b = Math.max(0, Math.min(state.digits, b + shift));
-      warnHtml = '<span class="warn-line">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>';
-      updateStatusBox();
-    } else if (p.isAI) {
-      p.aiCandidates = p.aiCandidates.filter(c => {
-        const r = evaluateGuess(c, guess);
-        return r.s === s && r.b === b;
-      });
-    }
-
-    const prefix = isMirror ? '<span class="res-sys">[미러]</span> ' : '';
-    const resStr = (s === 0 && b === 0)
-      ? '<span class="res-out">OUT</span>'
-      : '<span class="res-s">' + s + 'S</span> <span class="res-b">' + b + 'B</span>';
-    addLog(state.turn, prefix + '[' + guess.join('') + '] → ' + resStr + warnHtml);
-    state.turnSummary.push('• ' + prefix + '스캔 <b>[' + guess.join('') + ']</b> → ' + resStr + warnHtml);
-    return { s: s, b: b };
+    const pre = isMir ? '<span style="color:var(--cyan)">[미러]</span> ' : '';
+    const res = (!s && !b) ? '<b style="color:var(--pink)">OUT</b>' : `<b style="color:var(--green)">${s}S</b> <b style="color:var(--yellow)">${b}B</b>`;
+    log(st.turn, `${pre}[${g.join('')}] → ${res}${w}`);
+    st.sum.push(`• ${pre}스캔 <b>[${g.join('')}]</b> → ${res}${w}`);
+    return { s, b };
   }
 
-  function submitScan() {
-    const p = state.players[state.turn];
-    if (state.currentInput.length !== state.digits || state.scansLeft <= 0) return;
-
-    const guess = state.currentInput.slice();
-    const res = executeSingleScan(guess, false);
-    if (state.mirrorActive) {
-      state.mirrorActive = false;
-      executeSingleScan(guess.slice().reverse(), true);
-    }
-
-    if (state.psychoActive && res.s === 0 && res.b === 0) state.psychoOuts++;
-    state.scansLeft--;
-    state.currentInput = [];
-    renderInputPreview();
-    updateStepGuide();
-    updateActionButtons();
-
-    if (state.scansLeft <= 0) {
-      if (state.psychoActive && state.psychoOuts >= 2) {
-        revealOneDigit(state.turn, '사이버 사이코 반동');
-      }
-      finishTurnWithReport();
-    }
-  }
-  function revealOneDigit(targetIdx, reason) {
-    const target = state.players[targetIdx];
-    const unrevealed = target.revealed.map((v, i) => v ? -1 : i).filter(i => i !== -1);
-    if (unrevealed.length > 0) {
-      const pick = unrevealed[Math.floor(Math.random() * unrevealed.length)];
-      target.revealed[pick] = true;
-      const msg = '<span class="res-out">[유출: ' + reason + ']</span> P' + targetIdx + '의 ' + (pick + 1) + '번째 숫자 <b>[' + target.code[pick] + ']</b> 공개!';
-      addLog(1, msg);
-      addLog(2, msg);
-      state.turnSummary.push('• ' + msg);
+  function doScan() {
+    if (st.inp.length !== st.len || st.scans <= 0) return;
+    const g = st.inp.slice(), r = runOneScan(g, 0);
+    if (st.mir) { st.mir = 0; runOneScan(g.slice().reverse(), 1); }
+    if (st.psy && !r.s && !r.b) st.outs++;
+    st.scans--; st.inp = []; renderGameInp(); updGuide();
+    if (st.scans <= 0) {
+      if (st.psy && st.outs >= 2) leakDigit(st.turn, '사이버 사이코 반동');
+      showReport();
     }
   }
 
-  function submitFinalHack() {
-    const p = state.players[state.turn];
-    const oppIdx = state.turn === 1 ? 2 : 1;
-    const opp = state.players[oppIdx];
-    if (state.currentInput.length !== state.digits) return;
-
-    const guess = state.currentInput.slice();
-    const win = guess.every((v, i) => v === opp.code[i]);
-
-    if (win) {
-      document.getElementById('win-title').textContent = p.isAI ? 'AI OVERRIDE' : 'PLAYER ' + state.turn + ' WIN';
-      document.getElementById('win-desc').innerHTML = '최종 해독 성공! 상대 비밀 코드: <b style="color:var(--cyan)">' + opp.code.join('') + '</b>';
-      document.getElementById('overlay-win').classList.add('active');
-      return;
+  function leakDigit(idx, rsn) {
+    const t = st.pl[idx], un = t.rev.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+    if (un.length) {
+      const k = un[Math.random() * un.length | 0]; t.rev[k] = 1;
+      const m = `<b style="color:var(--pink)">[유출: ${rsn}]</b> P${idx}의 ${k + 1}번째 숫자 <b>[${t.code[k]}]</b> 공개!`;
+      log(1, m); log(2, m); st.sum.push(`• ${m}`);
     }
-
-    addLog(state.turn, '<span class="res-out">[해독 실패]</span> [' + guess.join('') + '] 불일치!');
-    state.turnSummary.push('• 최종 해독 <b>[' + guess.join('') + ']</b> <span class="res-out">실패!</span>');
-    if (p.cls.id === 'ice' && !p.iceUsed) {
-      p.iceUsed = true;
-      addLog(state.turn, '<span class="res-s">[ICE 발동]</span> 페널티 차단 및 역해킹!');
-      state.turnSummary.push('• <span class="res-s">ICE 패시브 발동:</span> 페널티 방어 및 역공!');
-      revealOneDigit(oppIdx, 'ICE 프로토콜 역공');
-    } else {
-      revealOneDigit(state.turn, '해독 실패 페널티');
-    }
-    state.currentInput = [];
-    finishTurnWithReport();
   }
 
-  function finishTurnWithReport() {
-    const p = state.players[state.turn];
-    const actor = p.isAI ? 'AI (적 시스템)' : 'PLAYER ' + state.turn;
-    document.getElementById('report-title').textContent = actor + ' // 턴 결과 보고';
-    document.getElementById('report-list').innerHTML = state.turnSummary.join('<br>');
-    document.getElementById('overlay-report').classList.add('active');
+  function doHack() {
+    const p = st.pl[st.turn], opIdx = st.turn === 1 ? 2 : 1, op = st.pl[opIdx];
+    if (st.inp.length !== st.len) return;
+    const g = st.inp.slice();
+    if (g.every((v, i) => v === op.code[i])) {
+      $('win-tit').textContent = p.ai ? 'AI OVERRIDE' : `PLAYER ${st.turn} WIN`;
+      $('win-dsc').innerHTML = `최종 해독 성공! 상대 코드: <b style="color:var(--cyan)">${op.code.join('')}</b>`;
+      $('ov-win').classList.add('active'); return;
+    }
+    log(st.turn, `<b style="color:var(--pink)">[해독 실패]</b> [${g.join('')}] 불일치!`);
+    st.sum.push(`• 최종 해독 <b>[${g.join('')}]</b> <b style="color:var(--pink)">실패!</b>`);
+    if (p.cls.id === 'ice' && !p.ice) {
+      p.ice = 1; log(st.turn, `<b style="color:var(--green)">[ICE 발동]</b> 페널티 차단 및 역공!`);
+      st.sum.push(`• <b style="color:var(--green)">ICE 패시브:</b> 페널티 방어 및 역공!`);
+      leakDigit(opIdx, 'ICE 역공');
+    } else leakDigit(st.turn, '해독 실패');
+    st.inp = []; showReport();
   }
 
-  function confirmReportAndNext() {
-    document.getElementById('overlay-report').classList.remove('active');
-    endTurn();
+  function showReport() {
+    const p = st.pl[st.turn];
+    $('rep-tit').textContent = `${p.ai ? 'AI (적 시스템)' : 'PLAYER ' + st.turn} // 턴 결과 보고`;
+    $('rep-lst').innerHTML = st.sum.join('<br>');
+    $('ov-rep').classList.add('active');
   }
 
   function useSkill() {
-    const p = state.players[state.turn];
-    const opp = state.players[state.turn === 1 ? 2 : 1];
-    if (p.debuffEmp || p.cls.passive || (p.cls.id === 'techno' && p.usedOnce) || p.cd > 0) return;
+    const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
+    if (p.emp || p.cls.pas || (p.cls.id === 'tec' && p.once) || p.cd > 0) return;
+    const done = () => { p.cd = p.cls.cd; if (p.cls.id === 'tec') p.once = 1; $('b-skl').textContent = p.cls.id === 'tec' ? 'SKILL[소진]' : `쿨(${p.cd})`; $('b-skl').disabled = true; };
+    if (p.cls.id === 'net') { op.net = 1; log(st.turn, `<span style="color:var(--cyan)">[넷러너]</span> 상대 다음 스캔에 오차 주입`); st.sum.push('• 스킬 <b>[넷러너]</b> 발동'); done(); }
+    else if (p.cls.id === 'gho') { if (op.logs.length) op.logs[0] = '<span style="color:#555">[DELETED BY GHOST]</span>'; log(st.turn, `<span style="color:var(--cyan)">[고스트]</span> 상대 최근 로그 삭제`); st.sum.push('• 스킬 <b>[고스트]</b> 발동'); done(); }
+    else if (p.cls.id === 'psy') { st.psy = 1; st.scans += 2; log(st.turn, `<b style="color:var(--pink)">[사이버 사이코]</b> 스캔 +2회!`); st.sum.push('• 스킬 <b>[사이버 사이코]</b> 발동'); updGuide(); renderGameInp(); done(); }
+    else if (p.cls.id === 'aud') modal('기업 감찰관', '확인할 상대 자릿수 선택', Array.from({ length: st.len }, (_, i) => i + 1), pos => { const r = op.code[pos - 1] >= 5 ? '5 이상(HIGH)' : '4 이하(LOW)'; log(st.turn, `[감찰관] ${pos}번째 자리: <b>${r}</b>`); st.sum.push(`• 스킬 <b>[감찰관]</b>: ${pos}번째 자리 = ${r}`); done(); });
+    else if (p.cls.id === 'ser') modal('크롬 점술사', '포함 여부 확인할 숫자 선택', pool(), n => { const r = op.code.includes(n) ? '포함(YES)' : '없음(NO)'; log(st.turn, `[점술사] 숫자 [${n}]: <b>${r}</b>`); st.sum.push(`• 스킬 <b>[점술사]</b>: [${n}] = ${r}`); done(); });
+    else if (p.cls.id === 'brk') { const c1 = CRD[Math.random() * CRD.length | 0], c2 = CRD[Math.random() * CRD.length | 0]; modal('데이터 브로커', '카드 1장 선택', [c1.name, c2.name], pk => { done(); drawCard(pk === c1.name ? c1 : c2); }); }
+    else if (p.cls.id === 'tec') { const av = p.rev.map((v, i) => v ? -1 : i + 1).filter(i => i !== -1); if (av.length) modal('테크노맨서', '교체할 내 미공개 자릿수 선택', av, pos => { const fk = pool().filter(n => !p.code.includes(n)), nw = fk[Math.random() * fk.length | 0]; p.code[pos - 1] = nw; $('my-code').textContent = p.code.map((d, i) => p.rev[i] ? `[${d}]` : d).join(''); log(st.turn, `[테크노맨서] ${pos}번째 숫자 교체 완료`); st.sum.push('• 스킬 <b>[테크노맨서]</b> 발동'); done(); }); }
+  }
 
-    const finishSkill = () => {
-      p.cd = p.cls.cd;
-      if (p.cls.id === 'techno') p.usedOnce = true;
-      const sBtn = document.getElementById('btn-skill');
-      sBtn.textContent = p.cls.id === 'techno' ? 'SKILL [사용됨]' : '쿨타임 (' + p.cd + ')';
-      sBtn.disabled = true;
+  function modal(tit, dsc, opts, cb, tHtml = '') {
+    $('mod-tit').textContent = tit; $('mod-tab').innerHTML = tHtml; $('mod-dsc').innerHTML = dsc;
+    const bod = $('mod-bod'); bod.innerHTML = '';
+    const g = document.createElement('div');
+    g.style.cssText = opts.length <= 2 ? 'display:flex;gap:8px;' : 'display:grid;grid-template-columns:repeat(5,1fr);gap:6px;';
+    opts.forEach(o => { const b = document.createElement('div'); b.className = opts.length <= 2 ? 'btn col' : 'key-btn'; b.textContent = o; b.onclick = () => { $('ov-mod').classList.remove('active'); cb(o); }; g.appendChild(b); });
+    bod.appendChild(g); $('ov-mod').classList.add('active');
+  }
+
+  const blind = msg => { $('bld-msg').textContent = msg; $('ov-bld').classList.add('active'); };
+
+  function aiPlay() {
+    const ai = st.pl[2], hm = st.pl[1];
+    hm.rev.forEach((r, i) => { if (r) ai.cand = ai.cand.filter(c => c[i] === hm.code[i]); });
+    if (!ai.emp && !ai.cls.pas && ai.cd === 0 && !ai.once && Math.random() < .5) {
+      if (ai.cls.id === 'net') { hm.net = 1; ai.cd = 3; st.sum.push('• AI 스킬 <b>[넷러너]</b> 발동!'); }
+      else if (ai.cls.id === 'gho' && hm.logs.length) { hm.logs[0] = '<span style="color:#555">[DELETED]</span>'; ai.cd = 3; st.sum.push('• AI 스킬 <b>[고스트]</b> 발동!'); }
+      else if (ai.cls.id === 'ser') { const n = Math.random() * 10 | 0, has = hm.code.includes(n); ai.cand = ai.cand.filter(c => c.includes(n) === has); ai.cd = 3; st.sum.push(`• AI 스킬 <b>[점술사]</b>: [${n}] 스캔`); }
+    }
+    drawCard(CRD[Math.random() * CRD.length | 0]);
+    const step = () => {
+      if (st.turn !== 2) return;
+      if (ai.cand.length <= 2) { st.inp = ai.cand[0].slice(); doHack(); return; }
+      if (st.scans > 0) { st.inp = ai.cand[Math.random() * ai.cand.length | 0].slice(); doScan(); if (st.scans > 0) setTimeout(step, 350); }
     };
-
-    if (p.cls.id === 'netrunner') {
-      opp.debuffNetrunner = true;
-      addLog(state.turn, '<span class="res-sys">[넷러너]</span> 다음 상대 스캔에 오차 바이러스 주입');
-      state.turnSummary.push('• 스킬 <b>[넷러너]</b> 발동: 상대 다음 스캔에 ±1 오차 주입');
-      finishSkill();
-    } else if (p.cls.id === 'ghost') {
-      if (opp.logs.length > 0) opp.logs[0] = '<span style="color:#555">[DATA CORRUPTED BY GHOST]</span>';
-      addLog(state.turn, '<span class="res-sys">[고스트]</span> 상대의 최근 추리 로그 1줄 삭제 완료');
-      state.turnSummary.push('• 스킬 <b>[고스트]</b> 발동: 상대 최근 로그 1줄 삭제');
-      finishSkill();
-    } else if (p.cls.id === 'psycho') {
-      state.psychoActive = true;
-      state.scansLeft += 2;
-      addLog(state.turn, '<span class="res-out">[사이버 사이코]</span> 광폭화! 이번 턴 스캔 +2회');
-      state.turnSummary.push('• 스킬 <b>[사이버 사이코]</b> 발동: 이번 턴 스캔 +2회');
-      updateStepGuide();
-      updateActionButtons();
-      finishSkill();
-    }
-    } else if (p.cls.id === 'auditor') {
-      openModal('기업 감찰관', '확인할 상대 코드의 자릿수를 선택하세요.', Array.from({ length: state.digits }, (_, i) => i + 1), (pos) => {
-        const val = opp.code[pos - 1];
-        const res = val >= 5 ? '5 이상 (HIGH)' : '4 이하 (LOW)';
-        addLog(state.turn, '<span class="res-sys">[감찰관]</span> 상대 ' + pos + '번째 자리: <b>' + res + '</b>');
-        state.turnSummary.push('• 스킬 <b>[감찰관]</b>: 상대 ' + pos + '번째 자리 = ' + res);
-        finishSkill();
-      });
-    } else if (p.cls.id === 'seer') {
-      openModal('크롬 점술사', '포함 여부를 확인할 숫자(0~9)를 선택하세요.', getDigitPool(), (num) => {
-        const has = opp.code.includes(num);
-        const res = has ? '포함됨 (YES)' : '없음 (NO)';
-        addLog(state.turn, '<span class="res-sys">[점술사]</span> 숫자 [' + num + '] 포함 여부: <b>' + res + '</b>');
-        state.turnSummary.push('• 스킬 <b>[점술사]</b>: 숫자 [' + num + '] = ' + res);
-        finishSkill();
-      });
-    } else if (p.cls.id === 'broker') {
-      const c1 = CARDS[Math.floor(Math.random() * CARDS.length)];
-      const c2 = CARDS[Math.floor(Math.random() * CARDS.length)];
-      openModal('데이터 브로커', '실행할 액션 카드 1장을 선택하세요.', [c1.name, c2.name], (picked) => {
-        const chosen = picked === c1.name ? c1 : c2;
-        finishSkill();
-        applyActionCard(chosen);
-      });
-    } else if (p.cls.id === 'techno') {
-      const avail = p.revealed.map((v, i) => v ? -1 : i + 1).filter(i => i !== -1);
-      if (avail.length === 0) return;
-      openModal('테크노맨서', '교체할 내 미공개 코드 자릿수를 선택하세요.', avail, (pos) => {
-        const pool = getDigitPool().filter(n => !p.code.includes(n));
-        const newDigit = pool[Math.floor(Math.random() * pool.length)];
-        p.code[pos - 1] = newDigit;
-        document.getElementById('my-code-view').textContent = p.code.map((d, i) => p.revealed[i] ? '[' + d + ']' : d).join('');
-        addLog(state.turn, '<span class="res-sys">[테크노맨서]</span> ' + pos + '번째 숫자를 [' + newDigit + ']로 재구성 완료');
-        state.turnSummary.push('• 스킬 <b>[테크노맨서]</b>: ' + pos + '번째 코드 숫자 교체');
-        finishSkill();
-      });
-    }
+    setTimeout(step, 350);
   }
 
-  function openModal(title, desc, options, onSelect, tabsHtml) {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-tabs').innerHTML = tabsHtml || '';
-    document.getElementById('modal-desc').innerHTML = desc;
-    const body = document.getElementById('modal-body');
-    body.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = options.length <= 2 ? 'row' : 'choice-grid';
-    options.forEach(opt => {
-      const btn = document.createElement('div');
-      btn.className = options.length <= 2 ? 'btn col' : 'key-btn';
-      btn.textContent = opt;
-      btn.addEventListener('click', () => {
-        document.getElementById('overlay-modal').classList.remove('active');
-        onSelect(opt);
-      });
-      grid.appendChild(btn);
-    });
-    body.appendChild(grid);
-    document.getElementById('overlay-modal').classList.add('active');
-  }
+  $('m-ai').onclick = () => { st.mode = 'ai'; $('m-ai').classList.add('sel'); $('m-pvp').classList.remove('sel'); };
+  $('m-pvp').onclick = () => { st.mode = 'pvp'; $('m-pvp').classList.add('sel'); $('m-ai').classList.remove('sel'); };
+  [3, 4, 5].forEach(n => $('d-' + n).onclick = () => { st.len = n; [3, 4, 5].forEach(x => $('d-' + x).classList.toggle('sel', x === n)); st.sCode = randCode(n); renderSetup(); });
+  $('b-rand').onclick = () => { st.sCode = randCode(st.len); renderSetup(); };
+  $('b-clr').onclick = () => { st.sCode = []; renderSetup(); };
+  $('b-help1').onclick = () => help('turn'); $('b-help2').onclick = () => help('turn');
+  $('b-go').onclick = () => {
+    if (st.sCode.length !== st.len) return;
+    if (st.mode === 'ai') { st.pl[1] = mkPlayer(st.sCode.slice(), 0); st.pl[2] = mkPlayer(randCode(st.len), 1); start(); }
+    else if (st.step === 1) { st.pl[1] = mkPlayer(st.sCode.slice(), 0); st.step = 2; $('s-lbl').textContent = '3. PLAYER 2 CODE'; $('b-go').textContent = 'START // 대전 시작'; st.sCode = randCode(st.len); renderSetup(); blind('PLAYER 2에게 단말기를 넘기세요.'); }
+    else { st.pl[2] = mkPlayer(st.sCode.slice(), 0); start(); }
+  };
+  $('c-bdg').onclick = () => { const p = st.pl[st.turn]; modal(p.cls.name, p.cls.desc, ['확인'], () => {}); };
+  $('b-skl').onclick = useSkill;
+  $('deck').onclick = () => drawCard();
+  $('b-del').onclick = () => { if (!st.pl[st.turn].ai) { st.inp.pop(); renderGameInp(); } };
+  $('b-scn').onclick = doScan; $('b-hck').onclick = doHack;
+  $('b-rep-ok').onclick = () => { $('ov-rep').classList.remove('active'); st.pl[st.turn].emp = 0; st.turn = st.turn === 1 ? 2 : 1; if (st.mode === 'pvp') blind(`PLAYER ${st.turn}에게 단말기를 넘기세요`); turnInit(); };
+  $('ov-bld').onclick = () => $('ov-bld').classList.remove('active');
+  $('b-rbt').onclick = () => location.reload();
 
-  function endTurn() {
-    state.players[state.turn].debuffEmp = false;
-    state.turn = state.turn === 1 ? 2 : 1;
-    if (state.mode === 'pvp') {
-      showBlind('ACCESS LOCKED: PLAYER ' + state.turn + '에게 단말기를 넘기십시오');
-    }
-    setupTurn();
-  }
-
-  function showBlind(msg) {
-    document.getElementById('blind-msg').textContent = msg;
-    document.getElementById('overlay-blind').classList.add('active');
-  }
-
-  function dismissBlind() {
-    document.getElementById('overlay-blind').classList.remove('active');
-  }
-
-  function runAITurn() {
-    const ai = state.players[2];
-    const human = state.players[1];
-
-    human.revealed.forEach((rev, idx) => {
-      if (rev) ai.aiCandidates = ai.aiCandidates.filter(c => c[idx] === human.code[idx]);
-    });
-
-    if (!ai.debuffEmp && !ai.cls.passive && ai.cd === 0 && !ai.usedOnce && Math.random() < 0.5) {
-      if (ai.cls.id === 'netrunner') {
-        human.debuffNetrunner = true; ai.cd = ai.cls.cd;
-        state.turnSummary.push('• AI 스킬 <b>[넷러너]</b> 발동: 당신의 다음 스캔에 오차 바이러스 주입!');
-      } else if (ai.cls.id === 'ghost' && human.logs.length > 0) {
-        human.logs[0] = '<span style="color:#555">[DATA CORRUPTED]</span>'; ai.cd = ai.cls.cd;
-        state.turnSummary.push('• AI 스킬 <b>[고스트]</b> 발동: 당신의 최근 추리 로그 1줄 삭제!');
-      } else if (ai.cls.id === 'seer') {
-        const num = Math.floor(Math.random() * 10);
-        const has = human.code.includes(num);
-        ai.aiCandidates = ai.aiCandidates.filter(c => c.includes(num) === has);
-        ai.cd = ai.cls.cd;
-        state.turnSummary.push('• AI 스킬 <b>[크롬 점술사]</b> 발동: 숫자 [' + num + '] 포함 여부 스캔!');
-      }
-    }
-
-    const card = CARDS[Math.floor(Math.random() * CARDS.length)];
-    applyActionCard(card);
-
-    const aiStep = () => {
-      if (state.turn !== 2) return;
-      if (ai.aiCandidates.length <= 2) {
-        state.currentInput = ai.aiCandidates[0].slice();
-        submitFinalHack();
-        return;
-      }
-      if (state.scansLeft > 0) {
-        const pick = ai.aiCandidates[Math.floor(Math.random() * ai.aiCandidates.length)];
-        state.currentInput = pick.slice();
-        submitScan();
-        if (state.scansLeft > 0) setTimeout(aiStep, 400);
-      }
-    };
-    setTimeout(aiStep, 400);
-  }
-
-  document.getElementById('mode-ai').addEventListener('click', () => selectMode('ai'));
-  document.getElementById('mode-pvp').addEventListener('click', () => selectMode('pvp'));
-  document.getElementById('diff-3').addEventListener('click', () => selectDiff(3));
-  document.getElementById('diff-4').addEventListener('click', () => selectDiff(4));
-  document.getElementById('diff-5').addEventListener('click', () => selectDiff(5));
-  document.getElementById('btn-rand').addEventListener('click', randomizeSetupCode);
-  document.getElementById('btn-clear').addEventListener('click', clearSetupCode);
-  document.getElementById('btn-help-start').addEventListener('click', () => showHelpModal('turn'));
-  document.getElementById('btn-help-game').addEventListener('click', () => showHelpModal('turn'));
-  document.getElementById('btn-start-confirm').addEventListener('click', confirmSetup);
-  document.getElementById('my-class-badge').addEventListener('click', showClassInfo);
-  document.getElementById('btn-skill').addEventListener('click', useSkill);
-  document.getElementById('card-deck').addEventListener('click', () => drawActionCard());
-  document.getElementById('btn-del').addEventListener('click', backspaceInput);
-  document.getElementById('btn-scan').addEventListener('click', submitScan);
-  document.getElementById('btn-hack').addEventListener('click', submitFinalHack);
-  document.getElementById('btn-report-ok').addEventListener('click', confirmReportAndNext);
-  document.getElementById('overlay-blind').addEventListener('click', dismissBlind);
-  document.getElementById('btn-reboot').addEventListener('click', () => location.reload());
-
-  renderSetupKeypad();
-  randomizeSetupCode();
+  makePad('s-kp', () => st.sCode, renderSetup);
+  st.sCode = randCode(st.len); renderSetup();
 });
 </script>
 </body>
 </html>
-
-
-
