@@ -21,7 +21,6 @@
   .btn.sel { background:rgba(0,243,255,.22); border-color:var(--cyan); box-shadow:0 0 10px rgba(0,243,255,.5); color:#fff; }
   .btn-pink { border-color:var(--pink); color:var(--pink); box-shadow:0 0 10px rgba(255,0,85,.3); }
   .btn-gold { border-color:var(--yellow); color:var(--yellow); box-shadow:0 0 10px rgba(252,238,10,.25); }
-  .btn-green { border-color:var(--green); color:var(--green); box-shadow:0 0 10px rgba(0,255,102,.25); }
   .btn:disabled, .key-btn.used { opacity:.22; pointer-events:none; }
   .row { display:flex; gap:6px; margin-bottom:7px; }
   .col { flex:1; }
@@ -37,12 +36,10 @@
   .info-bar { display:flex; justify-content:space-between; font-size:.74rem; padding:5px 8px; background:rgba(0,0,0,.5); border-radius:4px; margin-top:4px; }
   .status-box { font-size:.7rem; padding:4px 8px; border-radius:4px; margin-top:4px; border:1px solid rgba(0,243,255,.3); background:rgba(0,243,255,.06); color:var(--cyan); text-align:center; font-weight:bold; }
   .status-box.danger { border-color:var(--pink); background:rgba(255,0,85,.18); color:#ff6b9d; }
-  /* 2-Phase 슬라이드 컨테이너 */
   .phase-wrap { flex:1; position:relative; overflow:hidden; margin-top:5px; display:flex; flex-direction:column; }
   .phase { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; transition:transform .32s cubic-bezier(.22,1,.36,1), opacity .28s ease; }
   .phase.p1-hide { transform:translateX(-105%); opacity:0; pointer-events:none; }
   .phase.p2-hide { transform:translateX(105%); opacity:0; pointer-events:none; }
-  /* 카드 셔플 & 3D 플립 연출 */
   .stage { position:relative; height:142px; display:flex; justify-content:center; align-items:center; perspective:900px; margin:2px 0; }
   @keyframes shuffleL { 0%,100%{transform:translateX(-14px) rotate(-6deg)} 50%{transform:translateX(18px) rotate(5deg)} }
   @keyframes shuffleR { 0%,100%{transform:translateX(14px) rotate(6deg)} 50%{transform:translateX(-18px) rotate(-5deg)} }
@@ -80,9 +77,9 @@
   .coach-dim { position:absolute; inset:0; background:rgba(3,4,8,.84); z-index:60; display:none; pointer-events:none; }
   .coach-dim.active { display:block; }
   .coach-hl { position:relative; z-index:65 !important; box-shadow:0 0 0 2px var(--yellow),0 0 22px var(--yellow) !important; background-color:#0b0e17; border-radius:8px; }
-  .coach-tip { position:absolute; left:12px; right:12px; z-index:70; background:#111625; border:2px solid var(--yellow); border-radius:8px; padding:10px 12px; color:#fff; font-size:.78rem; line-height:1.45; box-shadow:0 6px 24px rgba(0,0,0,.9); display:none; }
-  .coach-tip.active { display:block; }
-</style>
+.coach-tip { position:absolute; left:12px; right:12px; z-index:70; background:#111625; border:2px solid var(--yellow); border-radius:8px; padding:10px 12px; color:#fff; font-size:.78rem; line-height:1.45; box-shadow:0 6px 24px rgba(0,0,0,.9); display:none; }
+.coach-tip.active { display:block; }
+  </style>
 </head>
 <body>
 <div id="app">
@@ -136,7 +133,6 @@
       <div class="status-box" id="st-box">SYSTEM NORMAL // 상태 이상 없음</div>
     </div>
     <div class="phase-wrap">
-      <!-- PHASE 1: 전술 & 카드 드로우 & 로그 확인 -->
       <div id="ph-1" class="phase">
         <div>
           <div class="stage" id="st-deck">
@@ -155,7 +151,6 @@
         <div class="logs" id="logs"></div>
         <button class="btn btn-pink" id="b-to-p2" style="width:100%;padding:13px;font-size:.92rem;" disabled>카드를 먼저 뽑으세요</button>
       </div>
-      <!-- PHASE 2: 해킹 터미널 & 코드 입력 (로그 숨김) -->
       <div id="ph-2" class="phase p2-hide">
         <div>
           <div class="row" style="margin-bottom:6px;">
@@ -354,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modal('SYSTEM GUIDE // 도움말', body, ['닫기'], () => {}, tHtml);
     document.querySelectorAll('#mod-tab .tab').forEach(b => b.onclick = () => { sfx.tap(); help(b.dataset.t); });
   }
+
   function renderSetup() {
     $('s-disp').innerHTML = Array.from({ length: st.len }, (_, i) => '<div class="slot">' + (st.sCode[i] ?? '') + '</div>').join('');
     document.querySelectorAll('#s-kp .key-btn').forEach(b => b.classList.toggle('used', st.sCode.includes(+b.textContent)));
@@ -410,10 +406,102 @@ document.addEventListener('DOMContentLoaded', () => {
     updPhaseButtons(); renderLogs(); renderMemo(); renderGameInp(); updCoach();
     if (p.ai) setTimeout(aiPlay, 550);
   }
+  const evalSB = (sec, g) => { let s = 0, b = 0; sec.forEach((v, i) => g[i] === v ? s++ : sec.includes(g[i]) && b++); return { s, b }; };
+  function runOneScan(g, isMir) {
+    const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
+    if (st.prb) {
+      let hit = g.filter(n => op.code.includes(n)).length, w = '';
+      if (p.noi) { p.noi = 0; hit = Math.random() * 3 | 0; w = '<span class="warn">⚠ 노이즈 교란됨: 가짜 결과입니다!</span>'; updStatus(); if (!p.ai) sfx.warn(); }
+      else if (p.net) { p.net = 0; hit = Math.max(0, Math.min(2, hit + (Math.random() < .5 ? 1 : -1))); w = '<span class="warn">⚠ 넷러너 바이러스: ±1 오차 발생!</span>'; updStatus(); if (!p.ai) sfx.warn(); }
+      else if (p.ai && st.aiLvl >= 2) { p.cand = p.cand.filter(c => g.filter(n => c.includes(n)).length === hit); if (!p.cand.length) p.cand = perms(st.len); }
+      const res = hit === 0 ? '<b style="color:var(--pink)">0 HIT (없음)</b>' : '<b style="color:var(--green)">' + hit + ' HIT (포함)</b>';
+      log(st.turn, '<span style="color:var(--cyan)">[프로브]</span> [' + g.join(', ') + '] → ' + res + w);
+      st.sum.push('• 프로브 <b>[' + g.join(', ') + ']</b> → ' + res + w);
+      return { s: hit, b: 0 };
+    }
+    let { s, b } = evalSB(op.code, g), w = '';
+    if (!isMir && p.noi) {
+      p.noi = 0; s = Math.random() * (st.len + 1) | 0; b = Math.random() * (st.len - s + 1) | 0;
+      w = '<span class="warn">⚠ 데이터 노이즈 교란됨: 가짜 결과입니다!</span>'; updStatus(); if (!p.ai) sfx.warn();
+    } else if (!isMir && p.net) {
+      p.net = 0; const d = Math.random() < .5 ? 1 : -1;
+      Math.random() < .5 ? s = Math.max(0, Math.min(st.len, s + d)) : b = Math.max(0, Math.min(st.len, b + d));
+      w = '<span class="warn">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>'; updStatus(); if (!p.ai) sfx.warn();
+    } else if (p.ai && (st.aiLvl > 1 || Math.random() < .5)) {
+      p.cand = p.cand.filter(c => { const r = evalSB(c, g); return r.s === s && r.b === b; });
+      if (!p.cand.length) p.cand = perms(st.len);
+    }
+    const pre = isMir ? '<span style="color:var(--cyan)">[미러]</span> ' : '';
+    const res = (!s && !b) ? '<b style="color:var(--pink)">OUT</b>' : '<b style="color:var(--green)">' + s + 'S</b> <b style="color:var(--yellow)">' + b + 'B</b>';
+    log(st.turn, pre + '[' + g.join('') + '] → ' + res + w);
+    st.sum.push('• ' + pre + '스캔 <b>[' + g.join('') + ']</b> → ' + res + w);
+    return { s, b };
+  }
 
+  function doScan() {
+    const need = st.prb ? 2 : st.len;
+    if (st.inp.length !== need || st.scans <= 0) return;
+    if (!st.pl[st.turn].ai) sfx.scan();
+    if (st.coach) { st.coach = 0; updCoach(); }
+    const g = st.inp.slice(), r = runOneScan(g, 0);
+    if (!st.prb && st.mir) { st.mir = 0; runOneScan(g.slice().reverse(), 1); }
+    if (st.prb) st.prb = 0;
+    if (st.psy && !r.s && !r.b) st.outs++;
+    st.scans--; st.inp = []; renderGameInp(); updPhaseButtons();
+    if (st.scans <= 0 && !st.saf) {
+      if (st.psy && st.outs >= 2) leakDigit(st.turn, '사이버 사이코 반동');
+      showReport();
+    }
+  }
+
+  function leakDigit(idx, rsn) {
+    sfx.warn();
+    const t = st.pl[idx], un = t.rev.map((v, i) => v ? -1 : i).filter(i => i !== -1);
+    if (un.length) {
+      const k = un[Math.random() * un.length | 0]; t.rev[k] = 1;
+      const m = '<b style="color:var(--pink)">[유출: ' + rsn + ']</b> P' + idx + '의 ' + (k + 1) + '번째 숫자 <b>[' + t.code[k] + ']</b> 공개!';
+      log(1, m); log(2, m); st.sum.push('• ' + m);
+    }
+  }
+
+  function doHack() {
+    const p = st.pl[st.turn], opIdx = st.turn === 1 ? 2 : 1, op = st.pl[opIdx];
+    if (st.prb || st.inp.length !== st.len) return;
+    if (st.coach) { st.coach = 0; updCoach(); }
+    const g = st.inp.slice();
+    if (g.every((v, i) => v === op.code[i])) {
+      sfx.win();
+      let rewardHtml = '';
+      if (st.mode === 'ai' && st.turn === 1) {
+        const mult = st.len === 3 ? 1 : st.len === 4 ? 2 : 3;
+        const earned = st.aiLvl * mult;
+        save.coins += earned; persist();
+        rewardHtml = `<br><br><span style="color:var(--yellow);font-weight:bold;font-size:1.05rem;">💰 보상 획득: +${earned} C (총 ${save.coins} C)</span>`;
+      }
+      $('win-tit').textContent = p.ai ? 'AI OVERRIDE' : 'PLAYER ' + st.turn + ' WIN';
+      $('win-dsc').innerHTML = '최종 해독 성공! 상대 코드: <b style="color:var(--cyan)">' + op.code.join('') + '</b>' + rewardHtml;
+      $('ov-win').classList.add('active'); return;
+    }
+    log(st.turn, '<b style="color:var(--pink)">[해독 실패]</b> [' + g.join('') + '] 불일치!');
+    st.sum.push('• 최종 해독 <b>[' + g.join('') + ']</b> <b style="color:var(--pink)">실패!</b>');
+    if (st.saf) {
+      st.saf = 0; st.inp = []; renderGameInp(); updPhaseButtons();
+      log(st.turn, '<b style="color:var(--yellow)">[세이프티 해킹]</b> 유출 페널티 방어 및 턴 유지!');
+      modal('세이프티 해킹 발동', '해독에 실패했지만 <b style="color:var(--yellow)">숫자 유출 페널티를 방어</b>했습니다!<br>추가 해킹을 시도하거나 [턴 종료]를 누르세요.', ['확인'], () => {});
+      return;
+    }
+    if (p.cls.id === 'ice' && !p.ice) {
+      p.ice = 1; log(st.turn, '<b style="color:var(--green)">[ICE 발동]</b> 페널티 차단 및 역공!');
+      st.sum.push('• <b style="color:var(--green)">ICE 패시브:</b> 페널티 방어 및 역공!');
+      leakDigit(opIdx, 'ICE 역공');
+    } else leakDigit(st.turn, '해독 실패');
+    st.inp = []; showReport();
+  }
   function updStatus() {
     const p = st.pl[st.turn], box = $('st-box'), w = [];
-    if (p.noi) w.push('노이즈 교란(가짜 결과)'); if (p.net) w.push('넷러너 해킹(±1 오차)'); if (p.emp) w.push('EMP(스킬 봉인)');
+    if (p.noi) w.push('노이즈 교란(가짜 결과)');
+    if (p.net) w.push('넷러너 해킹(±1 오차)');
+    if (p.emp) w.push('EMP(스킬 봉인)');
     box.className = w.length ? 'status-box danger' : 'status-box';
     box.textContent = w.length ? '🚨 경고: ' + w.join(' / ') : 'SYSTEM NORMAL // 상태 이상 없음';
   }
@@ -427,13 +515,18 @@ document.addEventListener('DOMContentLoaded', () => {
     endB.style.display = (st.scans <= 0 && st.saf) ? 'flex' : 'none';
     $('p2-eff').textContent = '활성 효과: ' + st.effTxt + (st.scans > 0 ? ' (남은 스캔: ' + st.scans + '회)' : '');
   }
+
   const log = (idx, h) => { st.pl[idx].logs.unshift(h); if (st.turn === idx) renderLogs(); };
   const renderLogs = () => $('logs').innerHTML = st.pl[st.turn].logs.map(l => '<div class="log-item">' + l + '</div>').join('');
+
   function renderMemo() {
     const p = st.pl[st.turn];
-    $('memo').innerHTML = pool().map(i => '<div class="m-num ' + (p.memo[i]===1?'ex':p.memo[i]===2?'ok':'') + '" data-i="' + i + '">' + i + '</div>').join('');
-    document.querySelectorAll('#memo .m-num').forEach(d => d.onclick = () => { if (!p.ai) { sfx.tap(); p.memo[+d.dataset.i] = (p.memo[+d.dataset.i] + 1) % 3; renderMemo(); } });
+    $('memo').innerHTML = pool().map(i => '<div class="m-num ' + (p.memo[i] === 1 ? 'ex' : p.memo[i] === 2 ? 'ok' : '') + '" data-i="' + i + '">' + i + '</div>').join('');
+    document.querySelectorAll('#memo .m-num').forEach(d => d.onclick = () => {
+      if (!p.ai) { sfx.tap(); p.memo[+d.dataset.i] = (p.memo[+d.dataset.i] + 1) % 3; renderMemo(); }
+    });
   }
+
   function renderGameInp() {
     const need = st.prb ? 2 : st.len;
     $('g-disp').innerHTML = Array.from({ length: need }, (_, i) => '<div class="slot">' + (st.inp[i] ?? '') + '</div>').join('');
@@ -455,7 +548,6 @@ document.addEventListener('DOMContentLoaded', () => {
     dk.classList.add('flip-anim');
     $('c-tit').textContent = title; $('c-dsc').textContent = desc;
   }
-
   function drawCard(forced) {
     const p = st.pl[st.turn];
     if (st.ph !== 'draw' || (p.ai && !forced)) return;
@@ -553,96 +645,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const evalSB = (sec, g) => { let s = 0, b = 0; sec.forEach((v, i) => g[i] === v ? s++ : sec.includes(g[i]) && b++); return { s, b }; };
-  function runOneScan(g, isMir) {
-    const p = st.pl[st.turn], op = st.pl[st.turn === 1 ? 2 : 1];
-    if (st.prb) {
-      let hit = g.filter(n => op.code.includes(n)).length, w = '';
-      if (p.noi) { p.noi = 0; hit = Math.random() * 3 | 0; w = '<span class="warn">⚠ 노이즈 교란됨: 가짜 결과입니다!</span>'; updStatus(); if (!p.ai) sfx.warn(); }
-      else if (p.net) { p.net = 0; hit = Math.max(0, Math.min(2, hit + (Math.random() < .5 ? 1 : -1))); w = '<span class="warn">⚠ 넷러너 바이러스: ±1 오차 발생!</span>'; updStatus(); if (!p.ai) sfx.warn(); }
-      else if (p.ai && st.aiLvl >= 2) { p.cand = p.cand.filter(c => g.filter(n => c.includes(n)).length === hit); if (!p.cand.length) p.cand = perms(st.len); }
-      const res = hit === 0 ? '<b style="color:var(--pink)">0 HIT (없음)</b>' : '<b style="color:var(--green)">' + hit + ' HIT (포함)</b>';
-      log(st.turn, '<span style="color:var(--cyan)">[프로브]</span> [' + g.join(', ') + '] → ' + res + w);
-      st.sum.push('• 프로브 <b>[' + g.join(', ') + ']</b> → ' + res + w);
-      return { s: hit, b: 0 };
-    }
-    let { s, b } = evalSB(op.code, g), w = '';
-    if (!isMir && p.noi) {
-      p.noi = 0; s = Math.random() * (st.len + 1) | 0; b = Math.random() * (st.len - s + 1) | 0;
-      w = '<span class="warn">⚠ 데이터 노이즈 교란됨: 가짜 결과입니다!</span>'; updStatus(); if (!p.ai) sfx.warn();
-    } else if (!isMir && p.net) {
-      p.net = 0; const d = Math.random() < .5 ? 1 : -1;
-      Math.random() < .5 ? s = Math.max(0, Math.min(st.len, s + d)) : b = Math.max(0, Math.min(st.len, b + d));
-      w = '<span class="warn">⚠ 넷러너 바이러스 감지: S/B 수치에 ±1 오차 발생!</span>'; updStatus(); if (!p.ai) sfx.warn();
-    } else if (p.ai && (st.aiLvl > 1 || Math.random() < .5)) {
-      p.cand = p.cand.filter(c => { const r = evalSB(c, g); return r.s === s && r.b === b; });
-      if (!p.cand.length) p.cand = perms(st.len);
-    }
-    const pre = isMir ? '<span style="color:var(--cyan)">[미러]</span> ' : '';
-    const res = (!s && !b) ? '<b style="color:var(--pink)">OUT</b>' : '<b style="color:var(--green)">' + s + 'S</b> <b style="color:var(--yellow)">' + b + 'B</b>';
-    log(st.turn, pre + '[' + g.join('') + '] → ' + res + w);
-    st.sum.push('• ' + pre + '스캔 <b>[' + g.join('') + ']</b> → ' + res + w);
-    return { s, b };
-  }
-  function doScan() {
-    const need = st.prb ? 2 : st.len;
-    if (st.inp.length !== need || st.scans <= 0) return;
-    if (!st.pl[st.turn].ai) sfx.scan();
-    if (st.coach) { st.coach = 0; updCoach(); }
-    const g = st.inp.slice(), r = runOneScan(g, 0);
-    if (!st.prb && st.mir) { st.mir = 0; runOneScan(g.slice().reverse(), 1); }
-    if (st.prb) st.prb = 0;
-    if (st.psy && !r.s && !r.b) st.outs++;
-    st.scans--; st.inp = []; renderGameInp(); updPhaseButtons();
-    if (st.scans <= 0 && !st.saf) {
-      if (st.psy && st.outs >= 2) leakDigit(st.turn, '사이버 사이코 반동');
-      showReport();
-    }
-  }
-
-  function leakDigit(idx, rsn) {
-    sfx.warn();
-    const t = st.pl[idx], un = t.rev.map((v, i) => v ? -1 : i).filter(i => i !== -1);
-    if (un.length) {
-      const k = un[Math.random() * un.length | 0]; t.rev[k] = 1;
-      const m = '<b style="color:var(--pink)">[유출: ' + rsn + ']</b> P' + idx + '의 ' + (k + 1) + '번째 숫자 <b>[' + t.code[k] + ']</b> 공개!';
-      log(1, m); log(2, m); st.sum.push('• ' + m);
-    }
-  }
-
-  function doHack() {
-    const p = st.pl[st.turn], opIdx = st.turn === 1 ? 2 : 1, op = st.pl[opIdx];
-    if (st.prb || st.inp.length !== st.len) return;
-    if (st.coach) { st.coach = 0; updCoach(); }
-    const g = st.inp.slice();
-    if (g.every((v, i) => v === op.code[i])) {
-      sfx.win();
-      let rewardHtml = '';
-      if (st.mode === 'ai' && st.turn === 1) {
-        const mult = st.len === 3 ? 1 : st.len === 4 ? 2 : 3;
-        const earned = st.aiLvl * mult;
-        save.coins += earned; persist();
-        rewardHtml = `<br><br><span style="color:var(--yellow);font-weight:bold;font-size:1.05rem;">💰 보상 획득: +${earned} C (총 ${save.coins} C)</span>`;
-      }
-      $('win-tit').textContent = p.ai ? 'AI OVERRIDE' : 'PLAYER ' + st.turn + ' WIN';
-      $('win-dsc').innerHTML = '최종 해독 성공! 상대 코드: <b style="color:var(--cyan)">' + op.code.join('') + '</b>' + rewardHtml;
-      $('ov-win').classList.add('active'); return;
-    }
-    log(st.turn, '<b style="color:var(--pink)">[해독 실패]</b> [' + g.join('') + '] 불일치!');
-    st.sum.push('• 최종 해독 <b>[' + g.join('') + ']</b> <b style="color:var(--pink)">실패!</b>');
-    if (st.saf) {
-      st.saf = 0; st.inp = []; renderGameInp(); updPhaseButtons();
-      log(st.turn, '<b style="color:var(--yellow)">[세이프티 해킹]</b> 유출 페널티 방어 및 턴 유지!');
-      modal('세이프티 해킹 발동', '해독에 실패했지만 <b style="color:var(--yellow)">숫자 유출 페널티를 방어</b>했습니다!<br>추가 해킹을 시도하거나 [턴 종료]를 누르세요.', ['확인'], () => {});
-      return;
-    }
-    if (p.cls.id === 'ice' && !p.ice) {
-      p.ice = 1; log(st.turn, '<b style="color:var(--green)">[ICE 발동]</b> 페널티 차단 및 역공!');
-      st.sum.push('• <b style="color:var(--green)">ICE 패시브:</b> 페널티 방어 및 역공!');
-      leakDigit(opIdx, 'ICE 역공');
-    } else leakDigit(st.turn, '해독 실패');
-    st.inp = []; showReport();
-  }
   function showReport() {
     const p = st.pl[st.turn];
     $('rep-tit').textContent = (p.ai ? 'AI (적 시스템)' : 'PLAYER ' + st.turn) + ' // 턴 결과 보고';
@@ -669,16 +671,33 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.broker-card').forEach(el => el.onclick = () => { done(); drawCard(+el.dataset.idx === 0 ? c1 : c2); });
     } else if (p.cls.id === 'tec') { const av = p.rev.map((v, i) => v ? -1 : i + 1).filter(i => i !== -1); if (av.length) modal('테크노맨서', '교체할 내 미공개 자릿수 선택', av, pos => { const fk = pool().filter(n => !p.code.includes(n)), nw = fk[Math.random() * fk.length | 0]; p.code[pos - 1] = nw; $('my-code').textContent = p.code.map((d, i) => p.rev[i] ? '[' + d + ']' : d).join(''); log(st.turn, '[테크노맨서] ' + pos + '번째 숫자 교체 완료'); st.sum.push('• 스킬 <b>[테크노맨서]</b> 발동'); done(); }); }
   }
-
   function modal(tit, dsc, opts, cb, tHtml = '') {
-    $('mod-tit').textContent = tit; $('mod-tab').innerHTML = tHtml; $('mod-dsc').innerHTML = dsc;
-    const bod = $('mod-bod'); bod.innerHTML = '';
+    $('mod-tit').textContent = tit;
+    $('mod-tab').innerHTML = tHtml;
+    $('mod-dsc').innerHTML = dsc;
+    const bod = $('mod-bod');
+    bod.innerHTML = '';
     const g = document.createElement('div');
     g.style.cssText = opts.length <= 2 ? 'display:flex;gap:8px;' : 'display:grid;grid-template-columns:repeat(5,1fr);gap:6px;';
-    opts.forEach(o => { const b = document.createElement('div'); b.className = opts.length <= 2 ? 'btn col' : 'key-btn'; b.textContent = o; b.onclick = () => { sfx.tap(); $('ov-mod').classList.remove('active'); cb(o); }; g.appendChild(b); });
-    bod.appendChild(g); $('ov-mod').classList.add('active');
+    opts.forEach(o => {
+      const b = document.createElement('div');
+      b.className = opts.length <= 2 ? 'btn col' : 'key-btn';
+      b.textContent = o;
+      b.onclick = () => {
+        sfx.tap();
+        $('ov-mod').classList.remove('active');
+        cb(o);
+      };
+      g.appendChild(b);
+    });
+    bod.appendChild(g);
+    $('ov-mod').classList.add('active');
   }
-  const blind = msg => { $('bld-msg').textContent = msg; $('ov-bld').classList.add('active'); };
+
+  const blind = msg => {
+    $('bld-msg').textContent = msg;
+    $('ov-bld').classList.add('active');
+  };
 
   function aiPlay() {
     const ai = st.pl[2], hm = st.pl[1];
@@ -697,15 +716,25 @@ document.addEventListener('DOMContentLoaded', () => {
       if (st.turn !== 2) return;
       if (st.prb) {
         const pick = ai.cand[Math.random() * ai.cand.length | 0];
-        st.inp = pick.slice(0, 2); doScan();
+        st.inp = pick.slice(0, 2);
+        doScan();
         if (st.scans > 0) setTimeout(step, 350);
         return;
       }
-      if (ai.cand.length <= hackLim) { st.inp = ai.cand[0].slice(); doHack(); return; }
-      if (st.scans > 0) { st.inp = ai.cand[Math.random() * ai.cand.length | 0].slice(); doScan(); if (st.scans > 0) setTimeout(step, 350); }
+      if (ai.cand.length <= hackLim) {
+        st.inp = ai.cand[0].slice();
+        doHack();
+        return;
+      }
+      if (st.scans > 0) {
+        st.inp = ai.cand[Math.random() * ai.cand.length | 0].slice();
+        doScan();
+        if (st.scans > 0) setTimeout(step, 350);
+      }
     };
     setTimeout(step, 400);
   }
+
   document.body.addEventListener('pointerdown', initAudio, { once: true });
   document.querySelectorAll('.b-bgm').forEach(b => b.onclick = () => { initAudio(); bgmOn = bgmOn ? 0 : 1; updSndBtn(); });
   document.querySelectorAll('.b-sfx').forEach(b => b.onclick = () => { initAudio(); sfxOn = sfxOn ? 0 : 1; if (sfxOn) sfx.tap(); updSndBtn(); });
@@ -777,7 +806,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-
-
-
-
